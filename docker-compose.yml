@@ -1,0 +1,47 @@
+name: bowlmate-keren
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: bowlmate
+      POSTGRES_USER: bowlmate
+      POSTGRES_PASSWORD: bowlmate
+    volumes:
+      - bowlmate_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bowlmate -d bowlmate"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - bowlmate_storage:/app/storage/app
+    environment:
+      APP_NAME: BowlMate
+      APP_ENV: local
+      APP_KEY: base64:CRKDfKnCo2RMtiWyBFloJ3dhFUIY//RF7TG1GZYuTZs=
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      APP_LOCALE: id
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: bowlmate
+      DB_USERNAME: bowlmate
+      DB_PASSWORD: bowlmate
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      FILESYSTEM_DISK: public
+
+volumes:
+  bowlmate_pgdata:
+  bowlmate_storage:
