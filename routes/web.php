@@ -20,9 +20,7 @@ use App\Http\Controllers\Staff\TableController;
 use App\Http\Controllers\Staff\TransaksiController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::get('/katalog', [PublicCatalogController::class, 'index'])->name('public.katalog');
 Route::get('/katalog/{menu}', [PublicCatalogController::class, 'show'])->name('public.katalog.show');
 
