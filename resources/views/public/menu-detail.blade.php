@@ -1,0 +1,39 @@
+@extends('layouts.public')
+@section('title', $menu->name)
+
+@section('content')
+  <a class="small text-decoration-none" href="{{ route('public.katalog') }}"><i class="bi bi-chevron-left"></i> Kembali ke katalog</a>
+
+  <div class="row g-4 mt-1">
+    <div class="col-md-5">
+      <div class="panel text-center">
+        <x-menu-image :image="$menu->image" :name="$menu->name" class="img-fluid rounded-4" style="max-height:320px;object-fit:cover" />
+      </div>
+    </div>
+    <div class="col-md-7">
+      <div class="panel h-100">
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          <span class="bm-badge bm-status-confirmed">{{ optional($menu->category)->name }}</span>
+          <span class="bm-badge {{ $menu->is_available && $menu->stock > 0 ? 'bm-status-ready' : 'bm-status-done' }}">
+            {{ $menu->is_available && $menu->stock > 0 ? 'Tersedia' : 'Habis' }}
+          </span>
+        </div>
+        <h1 class="page-title">{{ $menu->name }}</h1>
+        <p class="text-muted">{{ optional($menu->outlet)->name }} &middot; {{ optional($menu->outlet)->address }}</p>
+        <div class="stat__num text-primary mb-3">Rp {{ number_format($menu->price, 0, ',', '.') }}</div>
+        <p>{{ $menu->description ?: 'Belum ada deskripsi untuk menu ini.' }}</p>
+
+        @auth
+          @if(auth()->user()->isStaff())
+            <a class="btn btn-primary" href="{{ route('dashboard') }}">Buka dashboard</a>
+          @else
+            <a class="btn btn-primary" href="{{ route('customer.outlets') }}">Pilih meja</a>
+            <a class="btn btn-outline-primary" href="{{ route('public.katalog') }}">Lihat menu lain</a>
+          @endif
+        @else
+          <a class="btn btn-primary" href="{{ route('login') }}">Masuk untuk memesan</a>
+        @endauth
+      </div>
+    </div>
+  </div>
+@endsection
