@@ -1,0 +1,102 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Complaint;
+use App\Models\Menu;
+use App\Models\Order;
+use App\Models\Outlet;
+use App\Models\StockIn;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+
+class DemoSeeder extends Seeder
+{
+    public function run(): void
+    {
+        if (Order::exists()) {
+            return;
+        }
+
+        $outlet = Outlet::orderBy('id')->firstOrFail();
+        $staff = User::where('email', 'pengelola.a@bowlmate.test')->firstOrFail();
+        $customer = User::where('email', 'pelanggan@bowlmate.test')->firstOrFail();
+        $table = $outlet->tables()->orderByRaw('LENGTH(table_number), table_number')->firstOrFail();
+        $menus = $outlet->menus()->orderBy('id')->take(4)->get();
+
+        $done = Order::create([
+            'user_id' => $customer->id,
+            'outlet_id' => $outlet->id,
+            'table_id' => $table->id,
+            'status' => 'done',
+            'total' => ($menus[0]->price * 2) + $menus[1]->price,
+        ]);
+
+        $done->items()->createMany([
+            ['menu_id' => $menus[0]->id, 'quantity' => 2, 'price' => $menus[0]->price],
+            ['menu_id' => $menus[1]->id, 'quantity' => 1, 'price' => $menus[1]->price],
+        ]);
+
+        $done->payment()->create([
+            'method' => 'qris',
+            'status' => 'paid',
+            'paid_at' => now()->subHour(),
+            'confirmed_by' => $staff->id,
+        ]);
+
+        $statuses = ['pending', 'confirmed', 'processing', 'ready', 'done'];
+        $from = null;
+        foreach ($statuses as $status) {
+            $done->statusLogs()->create([
+                'user_id' => $status === 'pending' ? $customer->id : $staff->id,
+                'from_status' => $from,
+                'to_status' => $status,
+            ]);
+            $from = $status;
+        }
+
+        $pending = Order::create([
+            'user_id' => $customer->id,
+            'outlet_id' => $outlet->id,
+            'table_id' => $outlet->tables()->orderByRaw('LENGTH(table_number), table_number')->skip(1)->firstOrFail()->id,
+            'status' => 'pending',
+            'total' => $menus[2]->price + $menus[3]->price,
+        ]);
+
+        $pending->items()->createMany([
+            ['menu_id' => $menus[2]->id, 'quantity' => 1, 'price' => $menus[2]->price],
+            ['menu_id' => $menus[3]->id, 'quantity' => 1, 'price' => $menus[3]->price],
+        ]);
+
+        $pending->payment()->create(['method' => 'cash', 'status' => 'pending']);
+        $pending->statusLogs()->create([
+            'user_id' => $customer->id,
+            'from_status' => null,
+            'to_status' => 'pending',
+        ]);
+
+        Complaint::create([
+            'order_id' => $done->id,
+            'user_id' => $customer->id,
+            'handled_by' => $staff->id,
+            'subject' => 'Sambal kurang pedas',
+            'description' => 'Sambal pada pesanan ini terasa kurang pedas.',
+            'status' => 'resolved',
+            'response' => 'Terima kasih atas masukannya. Sambal akan kami sesuaikan.',
+            'handled_at' => now()->subMinutes(30),
+        ]);
+
+        $stockIn = StockIn::create([
+            'outlet_id' => $outlet->id,
+            'user_id' => $staff->id,
+            'received_date' => now()->toDateString(),
+            'note' => 'Stok awal minggu ini',
+            'total_quantity' => 20,
+        ]);
+
+        foreach ([$menus[0], $menus[1]] as $menu) {
+            $stockIn->items()->create(['menu_id' => $menu->id, 'quantity' => 10]);
+            $menu->increment('stock', 10);
+        }
+    }
+}
