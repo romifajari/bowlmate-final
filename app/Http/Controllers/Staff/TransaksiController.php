@@ -44,17 +44,25 @@ class TransaksiController extends Controller
 
         abort_unless($payment->order->outlet_id === $outletId, 403);
 
-        if ($payment->status === 'paid') {
-            return back()->with('error', 'Pembayaran ini sudah dikonfirmasi.');
-        }
+        $confirmed = DB::transaction(function () use ($payment) {
+            $locked = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
 
-        DB::transaction(function () use ($payment) {
-            $payment->update([
+            if ($locked->status === 'paid') {
+                return false;
+            }
+
+            $locked->update([
                 'status' => 'paid',
                 'paid_at' => now(),
                 'confirmed_by' => auth()->id(),
             ]);
+
+            return true;
         });
+
+        if (! $confirmed) {
+            return back()->with('error', 'Pembayaran ini sudah dikonfirmasi.');
+        }
 
         return back()->with('success', 'Pembayaran pesanan #'.$payment->order_id.' dikonfirmasi.');
     }
