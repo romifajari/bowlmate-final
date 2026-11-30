@@ -192,8 +192,8 @@ Outlet bukan master keempat. Data outlet diedit oleh pengelola yang ditugaskan k
 
 | Kode | Transaksi | Aktor | Tabel utama | Catatan teknis |
 |---|---|---|---|---|
-| T1 | Pemesanan | Pelanggan | `orders`, `order_items`, `order_status_logs` | Header dan detail, stok dikurangi di dalam `DB::transaction`, harga dibaca ulang dari database. |
-| T2 | Proses pesanan | Pengelola | `orders`, `order_status_logs` | Status naik satu tahap, setiap perubahan dicatat dengan user pelaku. |
+| T1 | Pemesanan | Pelanggan | `orders`, `order_items`, `order_status_logs` | Header dan detail, stok belum dikurangi saat checkout, harga dibaca ulang dari database. |
+| T2 | Proses pesanan | Pengelola | `orders`, `order_status_logs` | Status naik satu tahap, stok dikurangi saat status berubah menjadi `confirmed`, setiap perubahan dicatat dengan user pelaku. |
 | T3 | Konfirmasi pembayaran | Pengelola | `payments` | Pembayaran terpisah dari pesanan, mencatat waktu bayar dan pengelola yang mengonfirmasi. |
 | T4 | Stok masuk | Pengelola | `stock_ins`, `stock_in_items` | Header dan detail, stok menu ditambah, total kuantitas disimpan. |
 | T5 | Komplain | Pelanggan dan pengelola | `complaints` | Pelanggan mengirim, pengelola menanggapi dan mengubah status. |
