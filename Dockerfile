@@ -30,6 +30,6 @@ RUN composer dump-autoload --optimize --no-dev --no-interaction
 COPY docker/entrypoint.sh /usr/local/bin/bowlmate-entrypoint
 RUN chmod +x /usr/local/bin/bowlmate-entrypoint
 
-EXPOSE 8000
+EXPOSE 3000
 
 ENTRYPOINT ["bowlmate-entrypoint"]

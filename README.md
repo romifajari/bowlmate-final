@@ -192,8 +192,8 @@ Outlet bukan master keempat. Data outlet diedit oleh pengelola yang ditugaskan k
 
 | Kode | Transaksi | Aktor | Tabel utama | Catatan teknis |
 |---|---|---|---|---|
-| T1 | Pemesanan | Pelanggan | `orders`, `order_items`, `order_status_logs` | Header dan detail, stok dikurangi di dalam `DB::transaction`, harga dibaca ulang dari database. |
-| T2 | Proses pesanan | Pengelola | `orders`, `order_status_logs` | Status naik satu tahap, setiap perubahan dicatat dengan user pelaku. |
+| T1 | Pemesanan | Pelanggan | `orders`, `order_items`, `order_status_logs` | Header dan detail, stok belum dikurangi saat checkout, harga dibaca ulang dari database. |
+| T2 | Proses pesanan | Pengelola | `orders`, `order_status_logs` | Status naik satu tahap, stok dikurangi saat status berubah menjadi `confirmed`, setiap perubahan dicatat dengan user pelaku. |
 | T3 | Konfirmasi pembayaran | Pengelola | `payments` | Pembayaran terpisah dari pesanan, mencatat waktu bayar dan pengelola yang mengonfirmasi. |
 | T4 | Stok masuk | Pengelola | `stock_ins`, `stock_in_items` | Header dan detail, stok menu ditambah, total kuantitas disimpan. |
 | T5 | Komplain | Pelanggan dan pengelola | `complaints` | Pelanggan mengirim, pengelola menanggapi dan mengubah status. |
@@ -225,7 +225,7 @@ Cara utama menjalankan proyek ini adalah Docker. PHP dan PostgreSQL sama-sama be
 docker compose up -d --build
 ```
 
-Buka http://localhost:8000.
+Buka http://localhost:3000.
 
 Container aplikasi menjalankan migrasi dan seeder secara otomatis saat start. Seeders bersifat idempotent, jadi restart tidak menggandakan data.
 
@@ -297,6 +297,9 @@ Semua akun memakai password `password`.
 | Pengelola | `pengelola.b@bowlmate.test` | BowlMate Kampus B |
 | Pengelola | `pengelola.c@bowlmate.test` | BowlMate Kampus C |
 | Pelanggan | `pelanggan@bowlmate.test` | - |
+| Pelanggan | `pelanggan2@bowlmate.test` | - |
+
+Akun `pelanggan2@bowlmate.test` sengaja dibuat tanpa riwayat pesanan, berguna untuk mencoba alur pemesanan dari awal sekaligus menguji bahwa pelanggan hanya melihat data miliknya sendiri.
 
 ## Alur Demo
 

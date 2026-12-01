@@ -39,5 +39,14 @@ class UserSeeder extends Seeder
                 'role_id' => $customerRole->id,
             ]
         );
+
+        User::updateOrCreate(
+            ['email' => 'pelanggan2@bowlmate.test'],
+            [
+                'name' => 'Pelanggan Demo 2',
+                'password' => Hash::make('password'),
+                'role_id' => $customerRole->id,
+            ]
+        );
     }
 }
