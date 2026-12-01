@@ -15,7 +15,7 @@ class OrderController extends Controller
 {
     // Halaman checkout
     // URL: GET /checkout  (variabel: $cart, $total)
-    public function checkout()
+    public function checkout(Request $request)
     {
         $cart = session('cart', []);
 
@@ -27,6 +27,22 @@ class OrderController extends Controller
         if (! session('outlet_id') || ! session('table_id')) {
             return redirect()->route('customer.outlets')
                 ->with('error', 'Pilih outlet dan meja dulu sebelum checkout.');
+        }
+
+        $table = Table::where('id', session('table_id'))->where('outlet_id', session('outlet_id'))->first();
+
+        if (! $table) {
+            session()->forget('table_id');
+
+            return redirect()->route('customer.meja', session('outlet_id'))
+                ->with('error', 'Meja tidak valid, pilih meja lagi.');
+        }
+
+        if ($this->tableTakenByOther($table, $request->user()->id)) {
+            session()->forget('table_id');
+
+            return redirect()->route('customer.meja', session('outlet_id'))
+                ->with('error', 'Meja '.$table->table_number.' sedang dipakai pelanggan lain. Pilih meja lain.');
         }
 
         $total = collect($cart)->sum(fn ($item) => $item['price'] * $item['quantity']);
@@ -65,7 +81,23 @@ class OrderController extends Controller
                 ->with('error', 'Meja tidak valid, pilih meja lagi.');
         }
 
+        if ($this->tableTakenByOther($table, $request->user()->id)) {
+            session()->forget('table_id');
+
+            return redirect()->route('customer.meja', $outletId)
+                ->with('error', 'Meja '.$table->table_number.' sedang dipakai pelanggan lain. Pilih meja lain.');
+        }
+
         $order = DB::transaction(function () use ($cart, $data, $outletId, $tableId, $request) {
+            // Lock the table row. Two customers must not order the same table at the same time.
+            $table = Table::where('id', $tableId)->where('outlet_id', $outletId)->lockForUpdate()->first();
+
+            if (! $table || $this->tableTakenByOther($table, $request->user()->id)) {
+                throw ValidationException::withMessages([
+                    'cart' => 'Meja ini baru saja dipakai pelanggan lain. Pilih meja lain.',
+                ]);
+            }
+
             $menus = Menu::whereIn('id', array_keys($cart))
                 ->where('outlet_id', $outletId)
                 ->lockForUpdate()
@@ -166,5 +198,14 @@ class OrderController extends Controller
             ->paginate(10);
 
         return view('customer.riwayat', compact('orders'));
+    }
+
+    // The table is busy when another customer has an active order on it.
+    private function tableTakenByOther(Table $table, int $userId): bool
+    {
+        return Order::active()
+            ->where('table_id', $table->id)
+            ->where('user_id', '!=', $userId)
+            ->exists();
     }
 }

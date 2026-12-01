@@ -160,6 +160,38 @@ class OrderFlowTest extends TestCase
         $this->assertSame($this->staff->id, $payment->confirmed_by);
     }
 
+    public function test_table_with_active_order_from_another_customer_cannot_be_booked(): void
+    {
+        $this->order('pending');
+        $other = User::factory()->create();
+
+        $this->actingAs($other)
+            ->withSession($this->cartSession(1))
+            ->post('/pesanan', ['payment_method' => 'qris'])
+            ->assertRedirect(route('customer.meja', $this->outlet->id))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseCount('orders', 1);
+    }
+
+    public function test_meja_page_marks_table_with_active_order_from_another_customer_as_busy(): void
+    {
+        $this->order('pending');
+        $other = User::factory()->create();
+
+        $this->actingAs($other)
+            ->get('/outlets/'.$this->outlet->id.'/meja?no=1')
+            ->assertOk()
+            ->assertSee('is-occupied', false)
+            ->assertSessionMissing('table_id');
+
+        // The customer that owns the active order can still use the table.
+        $this->actingAs($this->customer)
+            ->get('/outlets/'.$this->outlet->id.'/meja?no=1')
+            ->assertOk()
+            ->assertSessionHas('table_id', $this->table->id);
+    }
+
     private function cartSession(int $quantity): array
     {
         return [
