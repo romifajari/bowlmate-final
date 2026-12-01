@@ -225,7 +225,7 @@ Cara utama menjalankan proyek ini adalah Docker. PHP dan PostgreSQL sama-sama be
 docker compose up -d --build
 ```
 
-Buka http://localhost:8000.
+Buka http://localhost:3000.
 
 Container aplikasi menjalankan migrasi dan seeder secara otomatis saat start. Seeders bersifat idempotent, jadi restart tidak menggandakan data.
 
@@ -297,6 +297,9 @@ Semua akun memakai password `password`.
 | Pengelola | `pengelola.b@bowlmate.test` | BowlMate Kampus B |
 | Pengelola | `pengelola.c@bowlmate.test` | BowlMate Kampus C |
 | Pelanggan | `pelanggan@bowlmate.test` | - |
+| Pelanggan | `pelanggan2@bowlmate.test` | - |
+
+Akun `pelanggan2@bowlmate.test` sengaja dibuat tanpa riwayat pesanan, berguna untuk mencoba alur pemesanan dari awal sekaligus menguji bahwa pelanggan hanya melihat data miliknya sendiri.
 
 ## Alur Demo
 

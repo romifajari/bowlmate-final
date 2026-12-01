@@ -18,7 +18,7 @@ services:
   app:
     build: .
     ports:
-      - "8000:8000"
+      - "3000:3000"
     depends_on:
       db:
         condition: service_healthy
@@ -29,7 +29,7 @@ services:
       APP_ENV: local
       APP_KEY: base64:CRKDfKnCo2RMtiWyBFloJ3dhFUIY//RF7TG1GZYuTZs=
       APP_DEBUG: "true"
-      APP_URL: http://localhost:8000
+      APP_URL: http://localhost:3000
       APP_LOCALE: id
       DB_CONNECTION: pgsql
       DB_HOST: db
