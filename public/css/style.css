@@ -80,9 +80,10 @@ h1, h2, h3, h4, h5, .brand, .page-title { font-family: 'Zen Maru Gothic', 'Figtr
 .outlet-card .meta i { color: var(--bm-rust); }
 .table-chip { display: block; text-align: center; padding: .9rem 0; border: 2px solid var(--bm-line); border-radius: 12px;
   background: #fff; font-weight: 700; color: var(--bm-ink); text-decoration: none; }
-.table-chip:hover { border-color: var(--bm-navy); color: var(--bm-navy-dark); }
+.table-chip:not(.is-occupied):hover { border-color: var(--bm-navy); color: var(--bm-navy-dark); }
 .table-chip.is-selected { background: var(--bm-rust); border-color: var(--bm-rust); color: #fff; }
-.table-chip.is-occupied { background: color-mix(in srgb, var(--bm-line) 45%, white); border-style: dashed; color: var(--bm-muted); cursor: not-allowed; }
+.table-chip.is-occupied { background: color-mix(in srgb, var(--bm-ink) 11%, white); border-color: color-mix(in srgb, var(--bm-ink) 16%, white);
+  color: var(--bm-muted); pointer-events: none; user-select: none; }
 
 /* Menu */
 .cat-pills { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .5rem; scrollbar-width: none; }
