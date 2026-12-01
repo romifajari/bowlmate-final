@@ -26,6 +26,7 @@ Proyek ini dibuat untuk UAS Praktikum Pemrograman Berbasis Framework dengan Lara
 
 - Registrasi, login, logout, dan pengelolaan profil.
 - Memilih outlet dan meja, termasuk membuka meja lewat tautan QR `?no=`.
+- Meja yang sedang dipakai pelanggan lain ditandai terisi dan tidak bisa dipilih.
 - Melihat menu, mencari menu, dan memfilter kategori.
 - Keranjang dengan pembatasan stok dan jumlah.
 - Checkout dengan pembayaran QRIS atau tunai.

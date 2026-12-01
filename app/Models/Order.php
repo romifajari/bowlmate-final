@@ -2,13 +2,22 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
+    // An active order keeps the table busy. The table becomes free when the order is done.
+    public const ACTIVE_STATUSES = ['pending', 'confirmed', 'processing', 'ready'];
+
     protected $fillable = ['user_id', 'outlet_id', 'table_id', 'status', 'total'];
 
     protected $casts = ['total' => 'integer'];
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereIn('status', self::ACTIVE_STATUSES);
+    }
 
     public function user()
     {

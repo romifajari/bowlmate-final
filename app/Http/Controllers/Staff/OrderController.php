@@ -12,8 +12,6 @@ use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
-    private const ACTIVE = ['pending', 'confirmed', 'processing', 'ready'];
-
     // Urutan status. Tombol hanya boleh menaikkan satu tahap.
     private const NEXT = [
         'pending' => 'confirmed',
@@ -31,7 +29,7 @@ class OrderController extends Controller
 
         $query = Order::with(['table', 'user', 'payment'])
             ->where('outlet_id', $outletId)
-            ->whereIn('status', self::ACTIVE);
+            ->whereIn('status', Order::ACTIVE_STATUSES);
 
         $this->applySearch($query, $cari);
 
@@ -40,7 +38,7 @@ class OrderController extends Controller
         $counts = DB::table('orders')
             ->select('status', DB::raw('count(*) as total'))
             ->where('outlet_id', $outletId)
-            ->whereIn('status', self::ACTIVE)
+            ->whereIn('status', Order::ACTIVE_STATUSES)
             ->groupBy('status')
             ->pluck('total', 'status');
 
