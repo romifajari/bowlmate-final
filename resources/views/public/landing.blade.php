@@ -10,7 +10,11 @@
         <p class="text-muted mb-3">Pilih menu, pesan, lalu tunggu pesanan diantar ke meja. Bisa juga lihat dulu menunya tanpa akun.</p>
         <div class="d-flex flex-wrap gap-2">
           <a class="btn btn-primary" href="{{ route('public.katalog') }}">Lihat menu</a>
-          <a class="btn btn-outline-primary" href="{{ route('login') }}">Masuk</a>
+          @auth
+            <a class="btn btn-outline-primary" href="{{ auth()->user()->isStaff() ? route('dashboard') : route('customer.outlets') }}">{{ auth()->user()->isStaff() ? 'Buka dashboard' : 'Pesan sekarang' }}</a>
+          @else
+            <a class="btn btn-outline-primary" href="{{ route('login') }}">Masuk</a>
+          @endauth
         </div>
       </div>
       <div class="hero__photos">
