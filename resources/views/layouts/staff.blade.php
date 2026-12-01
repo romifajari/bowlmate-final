@@ -40,7 +40,9 @@
     <span class="brand-chip"><img src="{{ asset('images/logo/logo-bowlmate.png') }}" alt="BowlMate" class="brand-logo"></span><strong class="text-white">Pengelola</strong>
   </div>
   <div class="offcanvas offcanvas-start staff-side" tabindex="-1" id="staffMenu" style="width:260px">
-    @include('layouts._staff-sidebar')
+    <div class="offcanvas-body d-flex flex-column p-0">
+      @include('layouts._staff-sidebar')
+    </div>
   </div>
 
   <main class="staff-content">

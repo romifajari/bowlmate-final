@@ -157,8 +157,8 @@ h1, h2, h3, h4, h5, .brand, .page-title { font-family: 'Zen Maru Gothic', 'Figtr
 .staff-side .nav-link { color: color-mix(in srgb, var(--bm-navy) 20%, white); border-radius: 10px; padding: .55rem .8rem; font-weight: 600; display: flex; gap: .6rem; align-items: center; }
 .staff-side .nav-link:hover { background: rgba(255,255,255,.14); color: #fff; }
 .staff-side .nav-link.active { background: var(--bm-butter); color: var(--bm-ink); }
-/* The link list can be taller than the screen. In offcanvas mode this container must scroll. */
-.offcanvas.staff-side { overflow-y: auto; }
+/* Sidebar taller than the screen: the links list must scroll, in both the fixed and the offcanvas menu. */
+.staff-side--fixed { position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; }
 .staff-content { flex: 1; min-width: 0; padding: 1.5rem; }
 .staff-topbar { display: none; }
 @media (max-width: 991.98px) {
