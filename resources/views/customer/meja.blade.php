@@ -12,7 +12,7 @@
     @forelse($tables as $table)
       <div class="col-3 col-sm-2 col-md-1">
         @if(in_array($table->id, $occupiedTableIds, true))
-          <span class="table-chip is-occupied" title="Sedang dipakai pelanggan lain">{{ $table->table_number }}</span>
+          <span class="table-chip is-occupied" aria-disabled="true" title="Sedang dipakai pelanggan lain">{{ $table->table_number }}</span>
         @else
           <a href="{{ url('/outlets/'.$outlet->id.'/meja?no='.$table->table_number) }}"
              class="table-chip {{ (string) $selected === (string) $table->table_number ? 'is-selected' : '' }}">{{ $table->table_number }}</a>
@@ -24,7 +24,7 @@
   </div>
 
   @if($occupiedTableIds)
-    <p class="small text-muted mb-4"><i class="bi bi-dash-circle"></i> Meja bergaris putus-putus sedang dipakai pelanggan lain.</p>
+    <p class="small text-muted mb-4"><i class="bi bi-slash-circle"></i> Meja abu-abu sedang dipakai pelanggan lain.</p>
   @endif
 
   @if($selected)
