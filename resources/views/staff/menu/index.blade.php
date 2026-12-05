@@ -12,17 +12,25 @@
 
   <form method="GET" action="{{ route('staff.menu.index') }}" class="panel mb-3">
     <div class="row g-2 align-items-end">
-      <div class="col-md-5">
+      <div class="col-md-4">
         <label for="cari" class="form-label fw-semibold">Cari menu</label>
         <input id="cari" type="search" name="cari" value="{{ request('cari') }}" class="form-control" placeholder="Nama menu">
       </div>
-      <div class="col-md-4">
+      <div class="col-md-3">
         <label for="kategori" class="form-label fw-semibold">Kategori</label>
         <select id="kategori" name="kategori" class="form-select">
           <option value="">Semua kategori</option>
           @foreach($categories as $category)
             <option value="{{ $category->id }}" {{ (string) request('kategori') === (string) $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
           @endforeach
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label for="stok" class="form-label fw-semibold">Stok</label>
+        <select id="stok" name="stok" class="form-select">
+          <option value="">Semua</option>
+          <option value="menipis" {{ request('stok') === 'menipis' ? 'selected' : '' }}>Menipis (1&ndash;5)</option>
+          <option value="habis" {{ request('stok') === 'habis' ? 'selected' : '' }}>Habis</option>
         </select>
       </div>
       <div class="col-md-2 d-grid"><button class="btn btn-primary">Cari</button></div>

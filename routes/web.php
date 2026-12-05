@@ -17,6 +17,7 @@ use App\Http\Controllers\Staff\OrderController as StaffOrderController;
 use App\Http\Controllers\Staff\OutletController as StaffOutletController;
 use App\Http\Controllers\Staff\PromotionController as StaffPromotionController;
 use App\Http\Controllers\Staff\ReportController;
+use App\Http\Controllers\Staff\RevenueController;
 use App\Http\Controllers\Staff\StockInController;
 use App\Http\Controllers\Staff\TableController;
 use App\Http\Controllers\Staff\TransaksiController;
@@ -99,6 +100,7 @@ Route::prefix('staff')->middleware(['auth', 'role:staff'])->group(function () {
     Route::patch('/masukan/{feedback}', [StaffFeedbackController::class, 'update'])->name('staff.feedback.update');
 
     Route::get('/laporan', [ReportController::class, 'index'])->name('staff.laporan');
+    Route::get('/pendapatan', [RevenueController::class, 'index'])->name('staff.pendapatan');
 });
 
 require __DIR__.'/auth.php';
