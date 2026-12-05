@@ -28,6 +28,7 @@
     ['/staff/stock-in',        'staff/stock-in*',       'bi-box-seam',       'Stok masuk'],
     ['/staff/masukan',         'staff/masukan*',        'bi-chat-left-text', 'Masukan'],
     ['/staff/laporan',         'staff/laporan*',        'bi-graph-up',       'Laporan'],
+    ['/staff/pendapatan',      'staff/pendapatan*',     'bi-cash-coin',      'Pendapatan'],
     ['/staff/transaksi',       'staff/transaksi*',      'bi-cash-coin',      'Transaksi'],
     ['/staff/outlet',          'staff/outlet*',         'bi-shop',           'Info outlet'],
   ];
