@@ -63,7 +63,6 @@
                     <div class="fw-semibold">{{ $statusLabels[$log->to_status] ?? $log->to_status }}</div>
                     <div class="small text-muted">{{ optional($log->user)->name }} &middot; {{ $log->created_at->format('d M Y, H:i') }}</div>
                   </div>
-                  <span class="small text-muted text-end">{{ $log->from_status ? ($statusLabels[$log->from_status] ?? $log->from_status).' ke '.($statusLabels[$log->to_status] ?? $log->to_status) : 'Pesanan dibuat' }}</span>
                 </div>
               </li>
             @endforeach
