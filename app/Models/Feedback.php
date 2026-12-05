@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Feedback extends Model
 {
+    protected $table = 'feedbacks';
+
     public const TYPE_POSITIVE = 'positive';
 
     public const TYPE_NEGATIVE = 'negative';
