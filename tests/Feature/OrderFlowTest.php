@@ -222,6 +222,15 @@ class OrderFlowTest extends TestCase
         $this->assertSame(1, Order::count());
     }
 
+    public function test_staff_order_page_has_completed_orders_card(): void
+    {
+        $this->actingAs($this->staff)
+            ->get('/staff/pesanan')
+            ->assertOk()
+            ->assertSee('Pesanan selesai')
+            ->assertSee(route('staff.pesanan.selesai'), false);
+    }
+
     private function cartSession(int $quantity): array
     {
         return [
