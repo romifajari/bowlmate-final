@@ -42,7 +42,11 @@ class OrderController extends Controller
             ->groupBy('status')
             ->pluck('total', 'status');
 
-        return view('staff.pesanan.index', compact('orders', 'counts'));
+        $doneCount = Order::where('outlet_id', $outletId)
+            ->where('status', 'done')
+            ->count();
+
+        return view('staff.pesanan.index', compact('orders', 'counts', 'doneCount'));
     }
 
     // Pesanan yang sudah selesai
