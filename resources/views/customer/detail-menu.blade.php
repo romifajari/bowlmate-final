@@ -16,7 +16,7 @@
       @php $promotion = $menu->bestPromotion(); @endphp
       @if($promotion)
         <div class="mb-1">
-          <span class="badge text-bg-warning">Promo -{{ $promotion->label() }}</span>
+          <span class="badge text-bg-warning">Promo -{{ $promotion->percentFor($menu->price) }}%</span>
           <small class="text-muted text-decoration-line-through ms-2">Rp {{ number_format($menu->price, 0, ',', '.') }}</small>
         </div>
       @endif

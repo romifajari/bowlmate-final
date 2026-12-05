@@ -25,8 +25,6 @@
     <a class="brand" href="{{ url('/outlets') }}" aria-label="BowlMate"><img src="{{ asset('images/logo/logo-bowlmate.png') }}" alt="BowlMate" class="brand-logo"></a>
 
     <div class="d-none d-md-flex align-items-center ms-4 me-auto gap-2">
-      <a class="nav-link {{ request()->is('outlets*') ? 'active' : '' }}" href="{{ url('/outlets') }}">Outlet</a>
-      <a class="nav-link {{ request()->is('menu*') ? 'active' : '' }}" href="{{ url('/menu') }}">Menu</a>
       <a class="nav-link {{ request()->is('riwayat*', 'pesanan*') ? 'active' : '' }}" href="{{ url('/riwayat') }}">Pesanan saya</a>
     </div>
 

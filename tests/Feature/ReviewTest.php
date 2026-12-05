@@ -38,6 +38,96 @@ class ReviewTest extends TestCase
         $this->assertSame(5.0, (float) $menu->rating_avg);
     }
 
+    public function test_rating_cannot_be_changed_after_submission(): void
+    {
+        [$outlet, $menu, $customer, $order] = $this->prepareOrder('done', 'Chicken Katsu Bowl');
+
+        $this->actingAs($customer)->post('/pesanan/'.$order->id.'/ulasan', [
+            'menu_id' => $menu->id,
+            'rating' => 5,
+        ])->assertRedirect();
+
+        $this->actingAs($customer)->post('/pesanan/'.$order->id.'/ulasan', [
+            'menu_id' => $menu->id,
+            'rating' => 1,
+        ])->assertSessionHas('error');
+
+        $this->assertDatabaseHas('reviews', [
+            'order_id' => $order->id,
+            'menu_id' => $menu->id,
+            'rating' => 5,
+        ]);
+        $this->assertSame(5.0, (float) $menu->fresh()->rating_avg);
+    }
+
+    public function test_rating_page_shows_one_menu_per_page(): void
+    {
+        [$outlet, $menu, $customer, $order] = $this->prepareOrder('done', 'Chicken Katsu Bowl');
+
+        $other = Menu::create([
+            'outlet_id' => $outlet->id,
+            'category_id' => Category::firstOrFail()->id,
+            'name' => 'Beef Yakiniku Bowl',
+            'price' => 28000,
+            'stock' => 5,
+            'is_available' => true,
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id,
+            'menu_id' => $other->id,
+            'quantity' => 1,
+            'price' => 28000,
+        ]);
+
+        $this->actingAs($customer)
+            ->get('/pesanan/'.$order->id.'/ulasan')
+            ->assertOk()
+            ->assertSee('Chicken Katsu Bowl')
+            ->assertDontSee('Beef Yakiniku Bowl')
+            ->assertSee('Item 1 dari 2');
+
+        $this->actingAs($customer)
+            ->get('/pesanan/'.$order->id.'/ulasan?page=2')
+            ->assertOk()
+            ->assertSee('Beef Yakiniku Bowl')
+            ->assertDontSee('Chicken Katsu Bowl');
+    }
+
+    public function test_rating_page_only_shows_items_of_the_requested_order(): void
+    {
+        [$outlet, $menu, $customer, $order] = $this->prepareOrder('done', 'Chicken Katsu Bowl');
+
+        $table = Table::firstOrFail();
+        $otherMenu = Menu::create([
+            'outlet_id' => $outlet->id,
+            'category_id' => Category::firstOrFail()->id,
+            'name' => 'Beef Yakiniku Bowl',
+            'price' => 28000,
+            'stock' => 5,
+            'is_available' => true,
+        ]);
+        $otherOrder = Order::create([
+            'user_id' => $customer->id,
+            'outlet_id' => $outlet->id,
+            'table_id' => $table->id,
+            'status' => 'done',
+            'subtotal' => 28000,
+            'total' => 28000,
+        ]);
+        OrderItem::create([
+            'order_id' => $otherOrder->id,
+            'menu_id' => $otherMenu->id,
+            'quantity' => 1,
+            'price' => 28000,
+        ]);
+
+        $this->actingAs($customer)
+            ->get('/pesanan/'.$order->id.'/ulasan')
+            ->assertOk()
+            ->assertSee('Chicken Katsu Bowl')
+            ->assertDontSee('Beef Yakiniku Bowl');
+    }
+
     public function test_customer_cannot_rate_pending_order(): void
     {
         [$outlet, $menu, $customer, $order] = $this->prepareOrder('pending', 'Chicken Katsu Bowl');

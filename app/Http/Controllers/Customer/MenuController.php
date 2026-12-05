@@ -29,7 +29,7 @@ class MenuController extends Controller
         }
 
         if ($request->filled('cari')) {
-            $query->where('name', 'like', '%'.$request->cari.'%');
+            $query->whereRaw('LOWER(menus.name) LIKE ?', ['%'.mb_strtolower($request->cari).'%']);
         }
 
         match ($request->string('sort')->toString()) {

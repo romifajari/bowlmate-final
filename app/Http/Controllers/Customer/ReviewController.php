@@ -10,11 +10,11 @@ use Illuminate\Http\Request;
 
 class ReviewController extends Controller
 {
-    // Daftar pesanan selesai yang bisa diberi rating
+    // Daftar pesanan selesai milik pelanggan
     // URL: GET /ulasan
     public function index(Request $request)
     {
-        $orders = Order::with(['items.menu', 'reviews'])
+        $orders = Order::withCount(['items', 'reviews'])
             ->where('user_id', $request->user()->id)
             ->where('status', 'done')
             ->latest()
@@ -23,12 +23,23 @@ class ReviewController extends Controller
         return view('customer.ulasan', compact('orders'));
     }
 
-    // Simpan rating dan ulasan untuk satu menu pada pesanan
+    // Form rating untuk satu pesanan, satu menu per halaman
+    // URL: GET /pesanan/{order}/ulasan
+    public function show(Request $request, Order $order)
+    {
+        $this->authorizeOrder($request, $order);
+
+        $items = $order->items()->with('menu')->orderBy('id')->paginate(1);
+        $reviews = $order->reviews()->get()->keyBy('menu_id');
+
+        return view('customer.ulasan-pesanan', compact('order', 'items', 'reviews'));
+    }
+
+    // Simpan rating satu menu. Rating yang sudah dikirim tidak bisa diubah.
     // URL: POST /pesanan/{order}/ulasan
     public function store(Request $request, Order $order)
     {
-        abort_unless($order->user_id === $request->user()->id, 403);
-        abort_unless($order->status === 'done', 403);
+        $this->authorizeOrder($request, $order);
 
         $data = $request->validate([
             'menu_id' => ['required', 'integer', 'exists:menus,id'],
@@ -36,21 +47,36 @@ class ReviewController extends Controller
             'comment' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $isOrderItem = $order->items()->where('menu_id', $data['menu_id'])->exists();
+        abort_unless($order->items()->where('menu_id', $data['menu_id'])->exists(), 403);
 
-        abort_unless($isOrderItem, 403);
+        $sudahAda = Review::where('order_id', $order->id)
+            ->where('menu_id', $data['menu_id'])
+            ->exists();
 
-        $review = Review::updateOrCreate(
-            ['order_id' => $order->id, 'menu_id' => $data['menu_id']],
-            [
-                'user_id' => $request->user()->id,
-                'rating' => $data['rating'],
-                'comment' => $data['comment'] ?? null,
-            ]
-        );
+        if ($sudahAda) {
+            return back()->with('error', 'Rating untuk menu ini sudah dikirim dan tidak bisa diubah.');
+        }
 
-        Menu::whereKey($review->menu_id)->firstOrFail()->recalculateRating();
+        Review::create([
+            'order_id' => $order->id,
+            'user_id' => $request->user()->id,
+            'menu_id' => $data['menu_id'],
+            'rating' => $data['rating'],
+            'comment' => $data['comment'] ?? null,
+        ]);
 
-        return back()->with('success', 'Terima kasih, ratingmu sudah disimpan.');
+        Menu::whereKey($data['menu_id'])->firstOrFail()->recalculateRating();
+
+        $nextPage = min($order->items()->count(), (int) $request->input('page', 1) + 1);
+
+        return redirect()
+            ->route('customer.ulasan.pesanan', ['order' => $order->id, 'page' => $nextPage])
+            ->with('success', 'Terima kasih, ratingmu sudah disimpan.');
+    }
+
+    private function authorizeOrder(Request $request, Order $order): void
+    {
+        abort_unless($order->user_id === $request->user()->id, 403);
+        abort_unless($order->status === 'done', 403);
     }
 }
