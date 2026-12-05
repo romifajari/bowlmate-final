@@ -1,6 +1,6 @@
 # BowlMate
 
-BowlMate adalah aplikasi pemesanan makanan dine-in untuk restoran rice bowl. Pelanggan memilih outlet dan meja, memesan menu, lalu memantau status pesanan. Pengelola outlet menerima pesanan, mengonfirmasi pembayaran, mengatur stok, menangani komplain, dan melihat laporan penjualan.
+BowlMate adalah aplikasi pemesanan makanan dine-in untuk restoran rice bowl. Pelanggan memilih outlet dan meja, memesan menu, lalu memantau status pesanan. Pengelola outlet menerima pesanan, mengonfirmasi pembayaran, mengatur stok dan promo, menangani masukan pelanggan, lalu melihat laporan penjualan.
 
 Proyek ini dibuat untuk UAS Praktikum Pemrograman Berbasis Framework dengan Laravel 13 dan PostgreSQL 17.
 
@@ -11,7 +11,17 @@ Proyek ini dibuat untuk UAS Praktikum Pemrograman Berbasis Framework dengan Lara
 | Romi Fajari Athallah Yuliandi (Ketua, Anggota 1) | 434251086 | Pengelolaan repository dan branch, autentikasi, RBAC, seeder akun | M1 Kategori | T1 Pemesanan |
 | Rangga Radhitya (Anggota 2) | 434251094 | Layout Blade, halaman Guest, dashboard setiap role | M2 Menu | T2 Proses pesanan |
 | Leora Shieny Nethania (Anggota 3) | 434251079 | Pengujian otomatis, README dan ERD, Docker | M3 Meja | T3 Konfirmasi pembayaran |
-| Nafisa Layla Khayru Nabila (Anggota 4) | 434251091 | Laporan dengan Query Builder, review pull request | - | T4 Stok masuk, T5 Komplain |
+| Nafisa Layla Khayru Nabila (Anggota 4) | 434251091 | Laporan dengan Query Builder, review pull request | - | T4 Stok masuk, T5 Masukan & saran |
+
+## Catatan
+
+- ERD paling nyaman dibaca lewat halaman repository GitHub karena diagram Mermaid dirender langsung di sana.
+- Jumlah baris diff pada commit Leora terlihat paling besar karena ia yang melakukan init project Laravel.
+- Daftar commit lengkap per anggota bisa dilihat lewat tautan berikut, bukan lewat menu Contributors di halaman repo:
+  - https://github.com/romifajari/bowlmate-final/commits?author=romifajari
+  - https://github.com/romifajari/bowlmate-final/commits?author=nafisalyl24
+  - https://github.com/romifajari/bowlmate-final/commits?author=shienynethania
+  - https://github.com/romifajari/bowlmate-final/commits?author=rangga-radhitya
 
 ## Fitur
 
@@ -19,6 +29,7 @@ Proyek ini dibuat untuk UAS Praktikum Pemrograman Berbasis Framework dengan Lara
 
 - Halaman landing dengan hero, menu favorit, daftar outlet, dan cara pesan.
 - Katalog menu publik dengan pencarian, filter kategori, filter outlet, dan pagination.
+- Status Tersedia/Habis dan harga promo tampil di katalog serta detail menu.
 - Detail menu publik tanpa perlu akun.
 - Tombol masuk dan daftar akun pelanggan.
 
@@ -42,14 +53,14 @@ Proyek ini dibuat untuk UAS Praktikum Pemrograman Berbasis Framework dengan Lara
 - Dashboard outlet dengan kartu ringkasan yang bisa diklik: pesanan, pendapatan, stok, dan masukan.
 - Halaman rincian pendapatan: transaksi lunas, tanggal bayar, item, diskon promo, dan total per hari.
 - Daftar pesanan aktif dan pesanan selesai dengan pencarian serta pagination.
-- Memproses pesanan satu tahap setiap kali: pending, confirmed, processing, ready, done.
+- Memproses pesanan satu tahap setiap kali: pending, confirmed, processing, ready, done. Status selesai hanya bisa setelah pembayaran lunas.
 - Melihat riwayat perubahan status pesanan.
 - Mengonfirmasi pembayaran pelanggan.
 - CRUD kategori global.
 - CRUD menu milik outlet sendiri, termasuk stok, foto, dan status ketersediaan.
 - CRUD promo persen atau nominal untuk menu outlet sendiri.
 - CRUD meja milik outlet sendiri, lengkap dengan status terisi/kosong.
-- Mencatat stok masuk beserta rincian menu. Sisa stok direset ke 0 setelah outlet tutup dan diisi lagi lewat stok masuk.
+- Mencatat stok masuk beserta rincian menu. Sisa stok direset setelah outlet tutup (stok untuk pesanan aktif tetap disisakan) dan diisi lagi lewat stok masuk.
 - Menangani masukan positif/negatif pelanggan dan menulis tanggapan.
 - Melihat laporan penjualan dengan Query Builder.
 - Mengubah informasi outlet sendiri.
@@ -227,16 +238,16 @@ erDiagram
 | M2 | Menu | `menus` | Milik satu outlet dan satu kategori. Memiliki stok serta status ketersediaan. |
 | M3 | Meja | `tables` | Milik satu outlet. Nomor meja unik per outlet. |
 
-Outlet bukan master keempat. Data outlet diedit oleh pengelola yang ditugaskan ke outlet tersebut.
+Outlet bukan master keempat. Data outlet diedit oleh pengelola yang ditugaskan ke outlet tersebut. Promo juga bukan master: promo dikelola pengelola per outlet lewat tabel `promotions` dan `menu_promotion`, lalu menempel ke menu outletnya.
 
 ## Transaksi
 
 | Kode | Transaksi | Aktor | Tabel utama | Catatan teknis |
 |---|---|---|---|---|
-| T1 | Pemesanan | Pelanggan | `orders`, `order_items`, `order_status_logs` | Header dan detail, stok belum dikurangi saat checkout, harga dibaca ulang dari database. |
-| T2 | Proses pesanan | Pengelola | `orders`, `order_status_logs` | Status naik satu tahap, stok dikurangi saat status berubah menjadi `confirmed`, setiap perubahan dicatat dengan user pelaku. |
+| T1 | Pemesanan | Pelanggan | `orders`, `order_items`, `order_status_logs` | Header dan detail, harga dibaca ulang dari database (termasuk promo). Stok belum dikurangi saat checkout, tetapi stok yang sudah dipegang pesanan aktif ikut dihitung supaya tidak terjadi pesanan melebihi stok. |
+| T2 | Proses pesanan | Pengelola | `orders`, `order_status_logs` | Status naik satu tahap, stok dikurangi saat status berubah menjadi `confirmed`, status `done` ditolak bila pembayaran belum lunas, setiap perubahan dicatat dengan user pelaku. |
 | T3 | Konfirmasi pembayaran | Pengelola | `payments` | Pembayaran terpisah dari pesanan, mencatat waktu bayar dan pengelola yang mengonfirmasi. |
-| T4 | Stok masuk | Pengelola | `stock_ins`, `stock_in_items` | Header dan detail, stok menu ditambah, total kuantitas disimpan. |
+| T4 | Stok masuk | Pengelola | `stock_ins`, `stock_in_items` | Header dan detail, stok menu ditambah, total kuantitas disimpan. Sisa stok direset setelah outlet tutup, menyisakan stok untuk pesanan aktif. |
 | T5 | Masukan & saran | Pelanggan dan pengelola | `feedbacks` | Hanya untuk pesanan selesai; jenis positif/negatif, pengelola menanggapi dan mengubah status. |
 
 ## Hak Akses
@@ -252,7 +263,10 @@ Outlet bukan master keempat. Data outlet diedit oleh pengelola yang ditugaskan k
 | T2 Proses pesanan | - | R, miliknya | RU |
 | T3 Konfirmasi pembayaran | - | R, miliknya | RU |
 | T4 Stok masuk | - | - | CR |
-| T5 Komplain | - | CR, miliknya | RU |
+| T5 Masukan & saran | - | CR, miliknya | RU |
+| Rating & ulasan menu | - | CR, miliknya | R |
+| Promo | - | R | CRUD, outlet sendiri |
+| Pendapatan | - | - | R |
 | Laporan | - | - | R |
 | Profil | - | RU | RU |
 
@@ -355,20 +369,24 @@ Akun `pelanggan2@bowlmate.test` sengaja dibuat tanpa riwayat pesanan, berguna un
 
 ## Alur Demo
 
-1. Pelanggan masuk dengan akun `pelanggan@bowlmate.test`, memilih outlet Kampus A, memilih meja, menambah menu, lalu checkout dengan QRIS.
-2. Pengelola masuk dengan akun `pengelola.a@bowlmate.test`, membuka Transaksi, lalu mengonfirmasi pembayaran.
-3. Pengelola membuka Pesanan, memproses status dari pending sampai done.
-4. Pelanggan membuka halaman pesanan, melihat status dan pembayaran berubah, lalu mengajukan komplain.
-5. Pengelola membuka Komplain, menulis tanggapan, dan menyelesaikan komplain.
-6. Pengelola membuka Laporan untuk melihat jumlah pesanan, pendapatan, penjualan per menu, per kategori, dan per hari.
+1. **Promo (pengelola).** Masuk `pengelola.a@bowlmate.test` → Promo → tambah promo 10% untuk Matcha Latte → buka `/katalog`, kartu menampilkan `Promo -10%` dan harga coret.
+2. **Pesan (pelanggan).** Masuk `pelanggan@bowlmate.test` → pilih outlet Kampus A → pilih meja → atur jumlah kursi (1–6) → pilih menu promo → checkout QRIS. Halaman checkout menampilkan meja, jumlah kursi, subtotal, diskon, dan total.
+3. **Proses pesanan (pengelola).** Masuk `pengelola.a@bowlmate.test` → Pesanan masuk → Terima pesanan → Mulai dibuat → Siap diantar. Di tahap ini tombol selesai terkunci menjadi "Bayar dulu" karena pembayaran belum lunas.
+4. **Konfirmasi pembayaran.** Buka Transaksi → Konfirmasi pembayaran pesanan tadi → kembali ke detail pesanan, tombol "Selesaikan" aktif → proses sampai status Selesai.
+5. **Masukan (pelanggan).** Buka halaman pesanan yang sudah selesai → Beri masukan → pilih Positif atau Negatif, isi masukan → kirim. Satu pesanan hanya bisa mengirim satu masukan.
+6. **Rating (pelanggan).** Dari halaman pesanan yang sama → Beri rating → nilai satu menu per halaman (1–5 dan komentar). Setelah dikirim, rating tidak bisa diubah dan langsung muncul di kartu menu, detail menu, serta rata-rata outlet.
+7. **Tanggapan (pengelola).** Masukan → pilih masukan → ubah status dan tulis tanggapan. Pelanggan melihat tanggapan di halaman masukan.
+8. **Pendapatan dan laporan.** Dashboard → klik kartu Pendapatan untuk rincian transaksi lunas (tanggal, item, diskon, total per hari, per metode). Lanjut ke Laporan untuk rekap per menu, kategori, dan hari.
+9. **Stok (pengelola).** Menu → ubah stok sampai status Habis atau Stok masuk untuk menambah stok. Setelah outlet tutup, `stock:reset-daily` mengosongkan sisa stok (stok pesanan aktif disisakan); dashboard menampilkan stok menipis, total porsi, dan menu habis.
 
 ## Struktur Singkat
 
 ```text
+app/Console/Commands/ResetDailyStock.php  reset stok harian
 app/Http/Controllers/
   Auth/          autentikasi Breeze
-  Customer/      menu, outlet, keranjang, pesanan, komplain
-  Staff/         pesanan, transaksi, menu, kategori, meja, stok, komplain, laporan, outlet
+  Customer/      menu, outlet, keranjang, pesanan, masukan, rating
+  Staff/         pesanan, transaksi, promo, menu, kategori, meja, stok, masukan, laporan, pendapatan, outlet
   DashboardController.php
   LandingController.php
   PublicCatalogController.php
@@ -379,9 +397,10 @@ database/migrations/                    struktur tabel
 database/seeders/                       data awal
 resources/views/
   public/       landing, katalog, detail menu
-  customer/     halaman pelanggan
-  staff/        halaman pengelola
+  customer/     halaman pelanggan (termasuk masukan dan rating)
+  staff/        halaman pengelola (termasuk promo, masukan, pendapatan)
   dashboard/    dashboard per role
+  errors/       halaman 403, 404, 419, 429, 500, 503
   layouts/      layout public, auth, customer, staff
 routes/web.php                          route aplikasi
 Dockerfile
