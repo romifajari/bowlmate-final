@@ -278,6 +278,8 @@ docker compose logs -f app
 docker compose exec app php artisan migrate:status
 docker compose exec db psql -U bowlmate -d bowlmate
 docker compose exec app php artisan stock:reset-daily
+docker compose exec app php artisan db:seed --class=ReviewSeeder
+docker compose exec app php artisan db:seed --class=FeedbackSeeder
 docker compose down
 ```
 
@@ -312,6 +314,8 @@ Kebutuhan: PHP 8.3 atau lebih baru, Composer, PostgreSQL, dan Node.js.
 
    ```sh
    php artisan migrate:fresh --seed
+   php artisan db:seed --class=ReviewSeeder
+   php artisan db:seed --class=FeedbackSeeder
    php artisan storage:link
    ```
 
