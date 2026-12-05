@@ -222,6 +222,37 @@ class OrderFlowTest extends TestCase
         $this->assertSame(1, Order::count());
     }
 
+    public function test_staff_cannot_finish_order_before_payment_is_paid(): void
+    {
+        $order = $this->order('ready');
+        $this->orderItem($order, 1);
+
+        $this->actingAs($this->staff)
+            ->patch('/staff/pesanan/'.$order->id.'/status', ['status' => 'done'])
+            ->assertSessionHasErrors('status');
+
+        $this->assertSame('ready', $order->fresh()->status);
+    }
+
+    public function test_staff_can_finish_order_after_payment_is_paid(): void
+    {
+        $order = $this->order('ready');
+        $this->orderItem($order, 1);
+        Payment::create([
+            'order_id' => $order->id,
+            'method' => 'qris',
+            'status' => 'paid',
+            'paid_at' => now(),
+            'confirmed_by' => $this->staff->id,
+        ]);
+
+        $this->actingAs($this->staff)
+            ->patch('/staff/pesanan/'.$order->id.'/status', ['status' => 'done'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('done', $order->fresh()->status);
+    }
+
     public function test_staff_order_page_has_completed_orders_card(): void
     {
         $this->actingAs($this->staff)
