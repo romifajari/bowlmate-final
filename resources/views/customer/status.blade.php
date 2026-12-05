@@ -60,8 +60,10 @@
         <x-pay-badge :status="$payment->status" id="payment-badge" />
       </div>
     @endif
-    <a href="{{ route('customer.komplain.create', ['order_id' => $order->id]) }}" class="btn btn-outline-primary btn-sm mt-3"><i class="bi bi-chat-left-text"></i> Ajukan komplain</a>
     @if($order->status === 'done')
+      @if($order->feedbacks->isEmpty())
+        <a href="{{ route('customer.feedback.create', ['order_id' => $order->id]) }}" class="btn btn-outline-primary btn-sm mt-3"><i class="bi bi-chat-left-text"></i> Beri masukan</a>
+      @endif
       <a href="{{ route('customer.ulasan') }}" class="btn btn-outline-secondary btn-sm mt-3"><i class="bi bi-star"></i> Beri rating</a>
     @endif
   </div>

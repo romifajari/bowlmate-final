@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Complaint;
+use App\Models\Feedback;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\Outlet;
@@ -86,12 +86,12 @@ class DemoSeeder extends Seeder
             'to_status' => 'pending',
         ]);
 
-        Complaint::create([
+        Feedback::create([
             'order_id' => $done->id,
             'user_id' => $customer->id,
             'handled_by' => $staff->id,
-            'subject' => 'Sambal kurang pedas',
-            'description' => 'Sambal pada pesanan ini terasa kurang pedas.',
+            'type' => 'negative',
+            'content' => 'Sambal pada pesanan ini terasa kurang pedas.',
             'status' => 'resolved',
             'response' => 'Terima kasih atas masukannya. Sambal akan kami sesuaikan.',
             'handled_at' => now()->subMinutes(30),

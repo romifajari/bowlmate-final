@@ -15,7 +15,8 @@
     <div class="col-6 col-xl-3"><div class="stat stat--rust"><i class="bi bi-cash-stack"></i><div><div class="stat__num">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</div><div class="stat__label">Pendapatan lunas</div></div></div></div>
     <div class="col-6 col-xl-3"><div class="stat stat--navy"><i class="bi bi-box-seam"></i><div><div class="stat__num">{{ $lowStock }}</div><div class="stat__label">Stok menipis (1&ndash;5) &middot; total {{ $totalStock }} porsi</div></div></div></div>
     <div class="col-6 col-xl-3"><div class="stat stat--navy"><i class="bi bi-exclamation-octagon"></i><div><div class="stat__num">{{ $outOfStock }}</div><div class="stat__label">Menu habis</div></div></div></div>
-    <div class="col-6 col-xl-3"><div class="stat stat--butter"><i class="bi bi-chat-left-text"></i><div><div class="stat__num">{{ $openComplaints }}</div><div class="stat__label">Komplain aktif</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat stat--butter"><i class="bi bi-emoji-smile"></i><div><div class="stat__num">{{ $positiveFeedback }}</div><div class="stat__label">Masukan positif ({{ $openFeedback }} aktif)</div></div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat stat--butter"><i class="bi bi-emoji-frown"></i><div><div class="stat__num">{{ $negativeFeedback }}</div><div class="stat__label">Masukan negatif</div></div></div></div>
   </div>
 
   <div class="panel">

@@ -26,7 +26,7 @@
     ['/staff/kategori',        'staff/kategori*',       'bi-tags',           'Kategori'],
     ['/staff/meja',            'staff/meja*',           'bi-grid-3x3-gap',   'Meja'],
     ['/staff/stock-in',        'staff/stock-in*',       'bi-box-seam',       'Stok masuk'],
-    ['/staff/komplain',        'staff/komplain*',       'bi-chat-left-text', 'Komplain'],
+    ['/staff/masukan',         'staff/masukan*',        'bi-chat-left-text', 'Masukan'],
     ['/staff/laporan',         'staff/laporan*',        'bi-graph-up',       'Laporan'],
     ['/staff/transaksi',       'staff/transaksi*',      'bi-cash-coin',      'Transaksi'],
     ['/staff/outlet',          'staff/outlet*',         'bi-shop',           'Info outlet'],

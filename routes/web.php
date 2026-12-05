@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Customer\CartController;
-use App\Http\Controllers\Customer\ComplaintController as CustomerComplaintController;
+use App\Http\Controllers\Customer\FeedbackController as CustomerFeedbackController;
 use App\Http\Controllers\Customer\MenuController;
 use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\Customer\OutletController;
@@ -11,7 +11,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicCatalogController;
 use App\Http\Controllers\Staff\CategoryController;
-use App\Http\Controllers\Staff\ComplaintController as StaffComplaintController;
+use App\Http\Controllers\Staff\FeedbackController as StaffFeedbackController;
 use App\Http\Controllers\Staff\MenuController as StaffMenuController;
 use App\Http\Controllers\Staff\OrderController as StaffOrderController;
 use App\Http\Controllers\Staff\OutletController as StaffOutletController;
@@ -57,10 +57,10 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/ulasan', [CustomerReviewController::class, 'index'])->name('customer.ulasan');
     Route::post('/pesanan/{order}/ulasan', [CustomerReviewController::class, 'store'])->name('customer.ulasan.simpan');
 
-    Route::get('/komplain', [CustomerComplaintController::class, 'index'])->name('customer.komplain.index');
-    Route::get('/komplain/create', [CustomerComplaintController::class, 'create'])->name('customer.komplain.create');
-    Route::post('/komplain', [CustomerComplaintController::class, 'store'])->name('customer.komplain.store');
-    Route::get('/komplain/{complaint}', [CustomerComplaintController::class, 'show'])->name('customer.komplain.show');
+    Route::get('/masukan', [CustomerFeedbackController::class, 'index'])->name('customer.feedback.index');
+    Route::get('/masukan/create', [CustomerFeedbackController::class, 'create'])->name('customer.feedback.create');
+    Route::post('/masukan', [CustomerFeedbackController::class, 'store'])->name('customer.feedback.store');
+    Route::get('/masukan/{feedback}', [CustomerFeedbackController::class, 'show'])->name('customer.feedback.show');
 });
 
 Route::prefix('staff')->middleware(['auth', 'role:staff'])->group(function () {
@@ -94,9 +94,9 @@ Route::prefix('staff')->middleware(['auth', 'role:staff'])->group(function () {
     Route::post('/stock-in', [StockInController::class, 'store'])->name('staff.stock-in.store');
     Route::get('/stock-in/{stockIn}', [StockInController::class, 'show'])->name('staff.stock-in.show');
 
-    Route::get('/komplain', [StaffComplaintController::class, 'index'])->name('staff.komplain.index');
-    Route::get('/komplain/{complaint}', [StaffComplaintController::class, 'show'])->name('staff.komplain.show');
-    Route::patch('/komplain/{complaint}', [StaffComplaintController::class, 'update'])->name('staff.komplain.update');
+    Route::get('/masukan', [StaffFeedbackController::class, 'index'])->name('staff.feedback.index');
+    Route::get('/masukan/{feedback}', [StaffFeedbackController::class, 'show'])->name('staff.feedback.show');
+    Route::patch('/masukan/{feedback}', [StaffFeedbackController::class, 'update'])->name('staff.feedback.update');
 
     Route::get('/laporan', [ReportController::class, 'index'])->name('staff.laporan');
 });
