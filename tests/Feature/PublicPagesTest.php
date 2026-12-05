@@ -91,6 +91,13 @@ class PublicPagesTest extends TestCase
             ->assertDontSee('Tersedia');
     }
 
+    public function test_not_found_page_links_back_to_main_menu(): void
+    {
+        $this->get('/halaman-tidak-ada')
+            ->assertNotFound()
+            ->assertSee('Kembali ke menu utama');
+    }
+
     public function test_guest_is_redirected_from_staff_pages(): void
     {
         $this->get('/staff/menu')->assertRedirect('/login');

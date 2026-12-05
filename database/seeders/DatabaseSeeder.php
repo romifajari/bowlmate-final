@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             TableSeeder::class,
             UserSeeder::class,
             DemoSeeder::class,
+            OrderStockSeeder::class,
             ReviewSeeder::class,
             FeedbackSeeder::class,
         ]);
