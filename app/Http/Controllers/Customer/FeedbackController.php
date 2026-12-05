@@ -7,6 +7,7 @@ use App\Http\Requests\FeedbackRequest;
 use App\Models\Feedback;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class FeedbackController extends Controller
 {
@@ -45,7 +46,13 @@ class FeedbackController extends Controller
     {
         $order = Order::where('user_id', $request->user()->id)
             ->where('status', 'done')
-            ->findOrFail($request->order_id);
+            ->find($request->order_id);
+
+        if (! $order) {
+            throw ValidationException::withMessages([
+                'order_id' => 'Masukan hanya bisa dikirim untuk pesanan yang sudah selesai.',
+            ]);
+        }
 
         if ($order->feedbacks()->exists()) {
             return back()->with('error', 'Pesanan ini sudah diberi masukan.');

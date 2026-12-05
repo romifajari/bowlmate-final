@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
-use App\Models\Complaint;
+use App\Models\Feedback;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\Outlet;
@@ -12,7 +12,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class StockComplaintTest extends TestCase
+class StockFeedbackTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -42,31 +42,72 @@ class StockComplaintTest extends TestCase
         $this->assertSame(15, $menu->fresh()->stock);
     }
 
-    public function test_customer_can_complain_and_staff_can_resolve(): void
+    public function test_customer_can_send_feedback_and_staff_can_resolve(): void
     {
         [$outlet, $staff] = $this->staff();
         $customer = User::factory()->create();
         $order = $this->order($outlet, $customer);
 
-        $this->actingAs($customer)->post('/komplain', [
+        $this->actingAs($customer)->post('/masukan', [
             'order_id' => $order->id,
-            'subject' => 'Pesanan kurang lengkap',
-            'description' => 'Item pesanan belum lengkap.',
+            'type' => 'negative',
+            'content' => 'Item pesanan belum lengkap.',
         ])->assertRedirect();
 
-        $complaint = Complaint::firstOrFail();
-        $this->assertSame('open', $complaint->status);
+        $feedback = Feedback::firstOrFail();
+        $this->assertSame('negative', $feedback->type);
+        $this->assertSame('open', $feedback->status);
 
-        $this->actingAs($staff)->patch('/staff/komplain/'.$complaint->id, [
+        $this->actingAs($staff)->patch('/staff/masukan/'.$feedback->id, [
             'status' => 'resolved',
             'response' => 'Sudah kami tindak lanjuti.',
         ])->assertSessionHasNoErrors();
 
-        $complaint->refresh();
-        $this->assertSame('resolved', $complaint->status);
-        $this->assertSame($staff->id, $complaint->handled_by);
-        $this->assertNotNull($complaint->handled_at);
-        $this->assertSame('Sudah kami tindak lanjuti.', $complaint->response);
+        $feedback->refresh();
+        $this->assertSame('resolved', $feedback->status);
+        $this->assertSame($staff->id, $feedback->handled_by);
+        $this->assertNotNull($feedback->handled_at);
+        $this->assertSame('Sudah kami tindak lanjuti.', $feedback->response);
+    }
+
+    public function test_feedback_requires_completed_order(): void
+    {
+        [$outlet] = $this->staff();
+        $customer = User::factory()->create();
+        $order = $this->order($outlet, $customer, 'pending');
+
+        $this->actingAs($customer)->post('/masukan', [
+            'order_id' => $order->id,
+            'type' => 'positive',
+            'content' => 'Pelayanannya cepat.',
+        ])->assertSessionHasErrors('order_id');
+
+        $this->assertDatabaseCount('feedbacks', 0);
+    }
+
+    public function test_daily_reset_zeroes_stock_after_closing_time(): void
+    {
+        [$outlet] = $this->staff();
+        $menu = $this->menu($outlet);
+
+        $this->travelTo(now()->copy()->setTime(20, 1));
+        $this->artisan('stock:reset-daily')->assertSuccessful();
+
+        $this->assertSame(0, $menu->fresh()->stock);
+        $this->assertSame('Habis', $menu->fresh()->statusLabel());
+        $this->assertNotNull($outlet->fresh()->last_stock_reset_on);
+    }
+
+    public function test_daily_reset_keeps_stock_before_closing_time(): void
+    {
+        [$outlet] = $this->staff();
+        $menu = $this->menu($outlet);
+
+        $this->travelTo(now()->copy()->setTime(12, 0));
+        $this->artisan('stock:reset-daily')->assertSuccessful();
+
+        $this->assertSame(5, $menu->fresh()->stock);
+        $this->assertNull($outlet->fresh()->last_stock_reset_on);
     }
 
     private function staff(): array
@@ -94,7 +135,7 @@ class StockComplaintTest extends TestCase
         ]);
     }
 
-    private function order(Outlet $outlet, User $customer): Order
+    private function order(Outlet $outlet, User $customer, string $status = 'done'): Order
     {
         $table = Table::create([
             'outlet_id' => $outlet->id,
@@ -106,7 +147,8 @@ class StockComplaintTest extends TestCase
             'user_id' => $customer->id,
             'outlet_id' => $outlet->id,
             'table_id' => $table->id,
-            'status' => 'done',
+            'status' => $status,
+            'subtotal' => 25000,
             'total' => 25000,
         ]);
     }
