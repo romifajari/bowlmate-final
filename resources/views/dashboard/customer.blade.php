@@ -12,7 +12,7 @@
 
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3"><a class="stat stat--butter text-reset text-decoration-none" href="{{ route('customer.riwayat') }}"><i class="bi bi-hourglass-split"></i><div><div class="stat__num">{{ $activeOrders }}</div><div class="stat__label">Pesanan aktif</div></div></a></div>
-    <div class="col-6 col-lg-3"><a class="stat stat--navy text-reset text-decoration-none" href="{{ route('customer.riwayat') }}"><i class="bi bi-check2-circle"></i><div><div class="stat__num">{{ $doneOrders }}</div><div class="stat__label">Pesanan selesai &middot; beri rating</div></div></a></div>
+    <div class="col-6 col-lg-3"><a class="stat stat--navy text-reset text-decoration-none" href="{{ route('customer.ulasan') }}"><i class="bi bi-check2-circle"></i><div><div class="stat__num">{{ $doneOrders }}</div><div class="stat__label">Pesanan selesai &middot; beri rating</div></div></a></div>
     <div class="col-6 col-lg-3"><a class="stat stat--rust text-reset text-decoration-none" href="{{ route('customer.riwayat') }}"><i class="bi bi-cash-stack"></i><div><div class="stat__num">Rp {{ number_format($totalPaid, 0, ',', '.') }}</div><div class="stat__label">Total dibayar</div></div></a></div>
     <div class="col-6 col-lg-3"><a class="stat stat--butter text-reset text-decoration-none" href="{{ route('customer.feedback.index') }}"><i class="bi bi-chat-left-text"></i><div><div class="stat__num">{{ $openFeedback }}</div><div class="stat__label">Masukan aktif</div></div></a></div>
   </div>

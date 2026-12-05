@@ -57,6 +57,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/riwayat', [OrderController::class, 'riwayat'])->name('customer.riwayat');
 
     Route::get('/ulasan', [CustomerReviewController::class, 'index'])->name('customer.ulasan');
+    Route::get('/pesanan/{order}/ulasan', [CustomerReviewController::class, 'show'])->name('customer.ulasan.pesanan');
     Route::post('/pesanan/{order}/ulasan', [CustomerReviewController::class, 'store'])->name('customer.ulasan.simpan');
 
     Route::get('/masukan', [CustomerFeedbackController::class, 'index'])->name('customer.feedback.index');

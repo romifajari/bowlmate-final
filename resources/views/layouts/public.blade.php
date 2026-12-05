@@ -18,11 +18,13 @@
   <div class="container">
     <a class="brand" href="{{ route('landing') }}" aria-label="BowlMate"><img src="{{ asset('images/logo/logo-bowlmate.png') }}" alt="BowlMate" class="brand-logo"></a>
 
-    <div class="d-none d-md-flex align-items-center ms-4 me-auto gap-2">
-      <a class="nav-link {{ request()->routeIs('public.katalog*') ? 'active' : '' }}" href="{{ route('public.katalog') }}">Menu</a>
-      <a class="nav-link" href="{{ route('landing') }}#outlet">Outlet</a>
-      <a class="nav-link" href="{{ route('landing') }}#cara">Cara pesan</a>
-    </div>
+    @guest
+      <div class="d-none d-md-flex align-items-center ms-4 me-auto gap-2">
+        <a class="nav-link {{ request()->routeIs('public.katalog*') ? 'active' : '' }}" href="{{ route('public.katalog') }}">Menu</a>
+        <a class="nav-link" href="{{ route('landing') }}#outlet">Outlet</a>
+        <a class="nav-link" href="{{ route('landing') }}#cara">Cara pesan</a>
+      </div>
+    @endguest
 
     <div class="d-flex align-items-center gap-2 ms-auto">
       @auth

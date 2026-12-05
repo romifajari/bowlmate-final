@@ -64,7 +64,7 @@
       @if($order->feedbacks->isEmpty())
         <a href="{{ route('customer.feedback.create', ['order_id' => $order->id]) }}" class="btn btn-outline-primary btn-sm mt-3"><i class="bi bi-chat-left-text"></i> Beri masukan</a>
       @endif
-      <a href="{{ route('customer.ulasan') }}" class="btn btn-outline-secondary btn-sm mt-3"><i class="bi bi-star"></i> Beri rating</a>
+      <a href="{{ route('customer.ulasan.pesanan', $order) }}" class="btn btn-outline-secondary btn-sm mt-3"><i class="bi bi-star"></i> Beri rating</a>
     @endif
   </div>
   </div>
