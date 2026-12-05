@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Outlet extends Model
 {
-    protected $fillable = ['name', 'address', 'open_hours', 'phone'];
+    protected $fillable = ['name', 'address', 'open_hours', 'phone', 'last_stock_reset_on'];
+
+    protected $casts = ['last_stock_reset_on' => 'date'];
 
     public function menus()
     {
@@ -50,5 +52,15 @@ class Outlet extends Model
     public function ratingCount(): int
     {
         return $this->reviews()->count();
+    }
+
+    // Ambil jam tutup dari teks open_hours, misalnya "08.00 - 20.00".
+    public function closingTime(): ?\Carbon\Carbon
+    {
+        if (! preg_match('/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/', (string) $this->open_hours, $match)) {
+            return null;
+        }
+
+        return now()->setTime((int) $match[3], (int) $match[4], 0);
     }
 }

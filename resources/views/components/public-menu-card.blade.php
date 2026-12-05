@@ -2,10 +2,10 @@
 @php
   $promotion = $menu->bestPromotion();
   $price = $menu->promoPrice();
-  $habis = ! $menu->is_available || $menu->stock < 1;
+  $habis = $menu->isOutOfStock();
 @endphp
 <div class="menu-card public-menu-card {{ $habis ? 'is-soldout' : '' }}">
-  <span class="bm-badge menu-card__availability {{ $habis ? 'bm-status-done' : 'bm-status-ready' }}">{{ $habis ? 'Habis' : 'Tersedia' }}</span>
+  <span class="bm-badge menu-card__availability {{ $menu->statusBadgeClass() }}">{{ $menu->statusLabel() }}</span>
   <a class="menu-card__photo" href="{{ route('public.katalog.show', $menu) }}">
     <x-menu-image :image="$menu->image" :name="$menu->name" />
   </a>

@@ -47,13 +47,17 @@
                 <td>{{ $menu->stock }}</td>
                 <td><x-rating-stars :avg="$menu->rating_avg" :count="$menu->rating_count" /></td>
                 <td>
-                  <form method="POST" action="{{ route('staff.menu.ketersediaan', $menu) }}">
-                    @csrf @method('PATCH')
-                    <input type="hidden" name="is_available" value="{{ $menu->is_available ? 0 : 1 }}">
-                    <button class="btn btn-sm {{ $menu->is_available ? 'btn-primary' : 'btn-outline-secondary' }}" title="Klik untuk mengubah">
-                      {{ $menu->is_available ? 'Tersedia' : 'Habis' }}
-                    </button>
-                  </form>
+                  @if($menu->stock < 1)
+                    <span class="badge text-bg-secondary">Habis</span>
+                  @else
+                    <form method="POST" action="{{ route('staff.menu.ketersediaan', $menu) }}">
+                      @csrf @method('PATCH')
+                      <input type="hidden" name="is_available" value="{{ $menu->is_available ? 0 : 1 }}">
+                      <button class="btn btn-sm {{ $menu->is_available ? 'btn-primary' : 'btn-outline-secondary' }}" title="Klik untuk mengubah">
+                        {{ $menu->is_available ? 'Tersedia' : 'Habis' }}
+                      </button>
+                    </form>
+                  @endif
                 </td>
                 <td class="text-end text-nowrap">
                   <a href="{{ route('staff.menu.edit', $menu) }}" class="btn btn-sm btn-outline-primary">Ubah</a>

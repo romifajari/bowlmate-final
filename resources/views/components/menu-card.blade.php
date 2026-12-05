@@ -3,9 +3,10 @@
 @php
   $promotion = $menu->bestPromotion();
   $price = $menu->promoPrice();
-  $habis = ! $menu->is_available;
+  $habis = $menu->isOutOfStock();
 @endphp
 <div class="menu-card {{ $habis ? 'is-soldout' : '' }}">
+  <span class="bm-badge menu-card__availability {{ $habis ? 'bm-status-done' : 'bm-status-ready' }}">{{ $menu->statusLabel() }}</span>
   <a class="menu-card__photo" href="{{ url('/menu/'.$menu->id) }}">
     <x-menu-image :image="$menu->image" :name="$menu->name" />
   </a>

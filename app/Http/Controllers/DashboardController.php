@@ -34,8 +34,15 @@ class DashboardController extends Controller
                 ->sum('orders.total');
 
             $lowStock = Menu::where('outlet_id', $user->outlet_id)
+                ->where('stock', '>', 0)
                 ->where('stock', '<=', 5)
                 ->count();
+
+            $outOfStock = Menu::where('outlet_id', $user->outlet_id)
+                ->where(fn ($query) => $query->where('stock', '<', 1)->orWhere('is_available', false))
+                ->count();
+
+            $totalStock = (int) Menu::where('outlet_id', $user->outlet_id)->sum('stock');
 
             $openComplaints = Complaint::whereHas(
                 'order',
@@ -53,6 +60,8 @@ class DashboardController extends Controller
                 'todayOrders',
                 'todayRevenue',
                 'lowStock',
+                'outOfStock',
+                'totalStock',
                 'openComplaints',
                 'recentOrders'
             ));
