@@ -54,14 +54,17 @@
         @if($order->statusLogs->isEmpty())
           <p class="text-muted mb-0">Belum ada riwayat status.</p>
         @else
-          <ol class="list-group list-group-numbered">
+          <ol class="list-group">
             @foreach($order->statusLogs->sortBy('created_at') as $log)
-              <li class="list-group-item d-flex justify-content-between align-items-start gap-2">
-                <div>
-                  <div class="fw-semibold">{{ $statusLabels[$log->to_status] ?? $log->to_status }}</div>
-                  <div class="small text-muted">{{ optional($log->user)->name }} &middot; {{ $log->created_at->format('d M Y, H:i') }}</div>
+              <li class="list-group-item">
+                <div class="d-flex align-items-start gap-2">
+                  <span class="fw-bold text-muted">{{ $loop->iteration }}.</span>
+                  <div class="grow">
+                    <div class="fw-semibold">{{ $statusLabels[$log->to_status] ?? $log->to_status }}</div>
+                    <div class="small text-muted">{{ optional($log->user)->name }} &middot; {{ $log->created_at->format('d M Y, H:i') }}</div>
+                  </div>
+                  <span class="small text-muted text-end">{{ $log->from_status ? ($statusLabels[$log->from_status] ?? $log->from_status).' ke '.($statusLabels[$log->to_status] ?? $log->to_status) : 'Pesanan dibuat' }}</span>
                 </div>
-                <span class="small text-muted">{{ $log->from_status ? ($statusLabels[$log->from_status] ?? $log->from_status).' ke '.($statusLabels[$log->to_status] ?? $log->to_status) : 'Pesanan dibuat' }}</span>
               </li>
             @endforeach
           </ol>
