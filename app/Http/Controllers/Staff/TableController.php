@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TableRequest;
+use App\Models\Order;
 use App\Models\Table;
 use Illuminate\Http\Request;
 
@@ -21,7 +22,13 @@ class TableController extends Controller
 
         $tables = $query->orderByRaw('LENGTH(table_number), table_number')->paginate(10)->withQueryString();
 
-        return view('staff.meja.index', compact('tables'));
+        $occupiedTableIds = Order::active()
+            ->whereIn('table_id', $tables->pluck('id'))
+            ->pluck('table_id')
+            ->map(fn ($tableId) => (int) $tableId)
+            ->all();
+
+        return view('staff.meja.index', compact('tables', 'occupiedTableIds'));
     }
 
     // Form tambah meja

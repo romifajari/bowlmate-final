@@ -22,7 +22,7 @@ class MenuController extends Controller
 
         $categories = Category::orderBy('name')->get();
 
-        $query = Menu::with('category')->where('outlet_id', $outletId);
+        $query = Menu::with(['category', 'promotions'])->where('outlet_id', $outletId);
 
         if ($request->filled('kategori')) {
             $query->where('category_id', $request->kategori);
@@ -32,7 +32,13 @@ class MenuController extends Controller
             $query->where('name', 'like', '%'.$request->cari.'%');
         }
 
-        $menus = $query->orderBy('name')->paginate(12)->withQueryString();
+        match ($request->string('sort')->toString()) {
+            'rating_desc' => $query->orderByDesc('rating_avg')->orderBy('name'),
+            'rating_asc' => $query->orderByRaw('rating_avg IS NULL')->orderBy('rating_avg')->orderBy('name'),
+            default => $query->orderBy('name'),
+        };
+
+        $menus = $query->paginate(12)->withQueryString();
 
         return view('customer.menu', compact('menus', 'categories'));
     }
@@ -48,7 +54,7 @@ class MenuController extends Controller
                 ->with('error', 'Pilih outlet dulu sebelum melihat menu.');
         }
 
-        $menu = Menu::with('category')
+        $menu = Menu::with(['category', 'promotions', 'reviews.user'])
             ->where('outlet_id', $outletId)
             ->findOrFail($id);
 

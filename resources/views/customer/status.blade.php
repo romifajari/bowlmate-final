@@ -19,7 +19,7 @@
     <div>
       <h1 class="page-title">Pesanan #{{ $order->id }}</h1>
       <p class="text-muted mb-0">
-        {{ optional($order->outlet)->name }} &middot; Meja {{ optional($order->table)->table_number }} &middot; {{ $order->created_at->format('d M Y, H:i') }}
+        {{ optional($order->outlet)->name }} &middot; Meja {{ optional($order->table)->table_number }} &middot; {{ $order->seats }} kursi &middot; {{ $order->created_at->format('d M Y, H:i') }}
       </p>
     </div>
     <x-status-badge :status="$order->status" id="status-badge" />
@@ -49,6 +49,10 @@
       </div>
     @endforeach
     <hr>
+    @if($order->discount > 0)
+      <div class="d-flex justify-content-between mb-2 text-muted"><span>Subtotal</span><span>Rp {{ number_format($order->subtotal, 0, ',', '.') }}</span></div>
+      <div class="d-flex justify-content-between mb-2 text-success"><span>Diskon promo</span><span>-Rp {{ number_format($order->discount, 0, ',', '.') }}</span></div>
+    @endif
     <div class="d-flex justify-content-between fw-bold mb-3"><span>Total</span><span>Rp {{ number_format($order->total, 0, ',', '.') }}</span></div>
     @if($payment)
       <div class="d-flex justify-content-between align-items-center">
@@ -56,7 +60,12 @@
         <x-pay-badge :status="$payment->status" id="payment-badge" />
       </div>
     @endif
-    <a href="{{ route('customer.komplain.create', ['order_id' => $order->id]) }}" class="btn btn-outline-primary btn-sm mt-3"><i class="bi bi-chat-left-text"></i> Ajukan komplain</a>
+    @if($order->status === 'done')
+      @if($order->feedbacks->isEmpty())
+        <a href="{{ route('customer.feedback.create', ['order_id' => $order->id]) }}" class="btn btn-outline-primary btn-sm mt-3"><i class="bi bi-chat-left-text"></i> Beri masukan</a>
+      @endif
+      <a href="{{ route('customer.ulasan') }}" class="btn btn-outline-secondary btn-sm mt-3"><i class="bi bi-star"></i> Beri rating</a>
+    @endif
   </div>
   </div>
 

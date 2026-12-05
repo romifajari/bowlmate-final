@@ -26,26 +26,31 @@ Proyek ini dibuat untuk UAS Praktikum Pemrograman Berbasis Framework dengan Lara
 
 - Registrasi, login, logout, dan pengelolaan profil.
 - Memilih outlet dan meja, termasuk membuka meja lewat tautan QR `?no=`.
-- Meja yang sedang dipakai pelanggan lain ditandai terisi dan tidak bisa dipilih.
-- Melihat menu, mencari menu, dan memfilter kategori.
-- Keranjang dengan pembatasan stok dan jumlah.
+- Memilih jumlah kursi (1&ndash;6) saat booking meja.
+- Meja yang sedang dipakai pelanggan lain ditandai abu-abu dan tidak bisa diklik.
+- Melihat menu, mencari menu, memfilter kategori, dan mengurutkan menu menurut rating.
+- Harga promo tampil di katalog, detail menu, keranjang, checkout, dan rincian pesanan.
+- Keranjang dengan pembatasan stok dan jumlah; menu habis tidak bisa ditambahkan.
 - Checkout dengan pembayaran QRIS atau tunai.
 - Memantau status pesanan dan status pembayaran.
 - Melihat riwayat pesanan.
-- Mengajukan komplain untuk pesanan miliknya.
+- Memberi rating dan ulasan menu setelah pesanan selesai.
+- Mengirim masukan positif atau negatif setelah pesanan selesai.
 
 ### Pengelola
 
-- Dashboard outlet dengan ringkasan pesanan, pendapatan lunas, stok rendah, dan komplain aktif.
+- Dashboard outlet dengan kartu ringkasan yang bisa diklik: pesanan, pendapatan, stok, dan masukan.
+- Halaman rincian pendapatan: transaksi lunas, tanggal bayar, item, diskon promo, dan total per hari.
 - Daftar pesanan aktif dan pesanan selesai dengan pencarian serta pagination.
 - Memproses pesanan satu tahap setiap kali: pending, confirmed, processing, ready, done.
 - Melihat riwayat perubahan status pesanan.
 - Mengonfirmasi pembayaran pelanggan.
 - CRUD kategori global.
 - CRUD menu milik outlet sendiri, termasuk stok, foto, dan status ketersediaan.
-- CRUD meja milik outlet sendiri.
-- Mencatat stok masuk beserta rincian menu.
-- Menangani komplain pelanggan dan menulis tanggapan.
+- CRUD promo persen atau nominal untuk menu outlet sendiri.
+- CRUD meja milik outlet sendiri, lengkap dengan status terisi/kosong.
+- Mencatat stok masuk beserta rincian menu. Sisa stok direset ke 0 setelah outlet tutup dan diisi lagi lewat stok masuk.
+- Menangani masukan positif/negatif pelanggan dan menulis tanggapan.
 - Melihat laporan penjualan dengan Query Builder.
 - Mengubah informasi outlet sendiri.
 
@@ -80,9 +85,14 @@ erDiagram
     users ||--o{ stock_ins : mencatat
     stock_ins ||--o{ stock_in_items : berisi
     menus ||--o{ stock_in_items : ditambah
-    orders ||--o{ complaints : memiliki
-    users ||--o{ complaints : mengirim
-    users ||--o{ complaints : menangani
+    orders ||--o{ feedbacks : memiliki
+    users ||--o{ feedbacks : mengirim
+    users ||--o{ feedbacks : menangani
+    outlets ||--o{ promotions : memiliki
+    promotions }o--o{ menus : berlaku_untuk
+    users ||--o{ reviews : menulis
+    orders ||--o{ reviews : dinilai
+    menus ||--o{ reviews : menerima
 
     roles {
         bigint id PK
@@ -104,6 +114,7 @@ erDiagram
         string address
         string open_hours
         string phone
+        date last_stock_reset_on
     }
     categories {
         bigint id PK
@@ -117,6 +128,8 @@ erDiagram
         integer price
         integer stock
         boolean is_available
+        decimal rating_avg
+        integer rating_count
     }
     tables {
         bigint id PK
@@ -129,7 +142,10 @@ erDiagram
         bigint user_id FK
         bigint outlet_id FK
         bigint table_id FK
+        integer seats
         string status
+        integer subtotal
+        integer discount
         integer total
     }
     order_items {
@@ -138,6 +154,7 @@ erDiagram
         bigint menu_id FK
         integer quantity
         integer price
+        integer discount
     }
     payments {
         bigint id PK
@@ -167,15 +184,38 @@ erDiagram
         bigint menu_id FK
         integer quantity
     }
-    complaints {
+    feedbacks {
         bigint id PK
         bigint order_id FK
         bigint user_id FK
         bigint handled_by FK
-        string subject
+        string type
+        text content
         string status
         text response
         timestamp handled_at
+    }
+    promotions {
+        bigint id PK
+        bigint outlet_id FK
+        string name
+        string type
+        integer value
+        timestamp starts_at
+        timestamp ends_at
+        boolean is_active
+    }
+    menu_promotion {
+        bigint promotion_id FK
+        bigint menu_id FK
+    }
+    reviews {
+        bigint id PK
+        bigint order_id FK
+        bigint user_id FK
+        bigint menu_id FK
+        integer rating
+        text comment
     }
 ```
 
@@ -197,7 +237,7 @@ Outlet bukan master keempat. Data outlet diedit oleh pengelola yang ditugaskan k
 | T2 | Proses pesanan | Pengelola | `orders`, `order_status_logs` | Status naik satu tahap, stok dikurangi saat status berubah menjadi `confirmed`, setiap perubahan dicatat dengan user pelaku. |
 | T3 | Konfirmasi pembayaran | Pengelola | `payments` | Pembayaran terpisah dari pesanan, mencatat waktu bayar dan pengelola yang mengonfirmasi. |
 | T4 | Stok masuk | Pengelola | `stock_ins`, `stock_in_items` | Header dan detail, stok menu ditambah, total kuantitas disimpan. |
-| T5 | Komplain | Pelanggan dan pengelola | `complaints` | Pelanggan mengirim, pengelola menanggapi dan mengubah status. |
+| T5 | Masukan & saran | Pelanggan dan pengelola | `feedbacks` | Hanya untuk pesanan selesai; jenis positif/negatif, pengelola menanggapi dan mengubah status. |
 
 ## Hak Akses
 
@@ -228,7 +268,7 @@ docker compose up -d --build
 
 Buka http://localhost:3000.
 
-Container aplikasi menjalankan migrasi dan seeder secara otomatis saat start. Seeders bersifat idempotent, jadi restart tidak menggandakan data.
+Container aplikasi menjalankan migrasi dan seeder secara otomatis saat start. Seeders bersifat idempotent, jadi restart tidak menggandakan data. Scheduler juga ikut berjalan di container untuk mereset stok harian setelah outlet tutup.
 
 Perintah lainnya yang mungkin berguna:
 
@@ -237,6 +277,7 @@ docker compose ps
 docker compose logs -f app
 docker compose exec app php artisan migrate:status
 docker compose exec db psql -U bowlmate -d bowlmate
+docker compose exec app php artisan stock:reset-daily
 docker compose down
 ```
 
@@ -280,7 +321,13 @@ Kebutuhan: PHP 8.3 atau lebih baru, Composer, PostgreSQL, dan Node.js.
    php artisan serve
    ```
 
-6. Jalankan pengujian otomatis.
+6. Jalankan scheduler (opsional, untuk reset stok harian) di terminal terpisah.
+
+   ```sh
+   php artisan schedule:work
+   ```
+
+7. Jalankan pengujian otomatis.
 
    ```sh
    php artisan test

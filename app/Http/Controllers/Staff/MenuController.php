@@ -28,6 +28,12 @@ class MenuController extends Controller
             $query->where('category_id', $request->kategori);
         }
 
+        if ($request->string('stok')->toString() === 'habis') {
+            $query->where(fn ($sub) => $sub->where('stock', '<', 1)->orWhere('is_available', false));
+        } elseif ($request->string('stok')->toString() === 'menipis') {
+            $query->where('stock', '>', 0)->where('stock', '<=', 5);
+        }
+
         $menus = $query->latest()->paginate(10)->withQueryString();
         $categories = Category::orderBy('name')->get();
 

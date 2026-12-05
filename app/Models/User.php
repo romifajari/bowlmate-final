@@ -51,14 +51,14 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
-    public function complaints()
+    public function feedbacks()
     {
-        return $this->hasMany(Complaint::class);
+        return $this->hasMany(Feedback::class);
     }
 
-    public function handledComplaints()
+    public function handledFeedbacks()
     {
-        return $this->hasMany(Complaint::class, 'handled_by');
+        return $this->hasMany(Feedback::class, 'handled_by');
     }
 
     public function stockIns()

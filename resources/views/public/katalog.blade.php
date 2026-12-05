@@ -33,6 +33,14 @@
           @endforeach
         </select>
       </div>
+      <div class="col-md-3">
+        <label for="sort" class="form-label fw-semibold">Urutkan</label>
+        <select id="sort" name="sort" class="form-select">
+          <option value="">Nama menu</option>
+          <option value="rating_desc" {{ request('sort') === 'rating_desc' ? 'selected' : '' }}>Rating tertinggi</option>
+          <option value="rating_asc" {{ request('sort') === 'rating_asc' ? 'selected' : '' }}>Rating terendah</option>
+        </select>
+      </div>
       <div class="col-md-1 d-grid">
         <button class="btn btn-primary">Cari</button>
       </div>

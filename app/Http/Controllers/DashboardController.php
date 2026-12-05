@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Complaint;
+use App\Models\Feedback;
 use App\Models\Menu;
 use App\Models\Order;
 use Illuminate\Http\Request;
@@ -34,13 +34,24 @@ class DashboardController extends Controller
                 ->sum('orders.total');
 
             $lowStock = Menu::where('outlet_id', $user->outlet_id)
+                ->where('stock', '>', 0)
                 ->where('stock', '<=', 5)
                 ->count();
 
-            $openComplaints = Complaint::whereHas(
+            $outOfStock = Menu::where('outlet_id', $user->outlet_id)
+                ->where(fn ($query) => $query->where('stock', '<', 1)->orWhere('is_available', false))
+                ->count();
+
+            $totalStock = (int) Menu::where('outlet_id', $user->outlet_id)->sum('stock');
+
+            $feedbackBase = fn () => Feedback::whereHas(
                 'order',
                 fn ($query) => $query->where('outlet_id', $user->outlet_id)
-            )->whereIn('status', ['open', 'in_progress'])->count();
+            )->whereIn('status', ['open', 'in_progress']);
+
+            $openFeedback = $feedbackBase()->count();
+            $positiveFeedback = $feedbackBase()->where('type', Feedback::TYPE_POSITIVE)->count();
+            $negativeFeedback = $feedbackBase()->where('type', Feedback::TYPE_NEGATIVE)->count();
 
             $recentOrders = Order::with(['table', 'user', 'payment'])
                 ->where('outlet_id', $user->outlet_id)
@@ -53,7 +64,11 @@ class DashboardController extends Controller
                 'todayOrders',
                 'todayRevenue',
                 'lowStock',
-                'openComplaints',
+                'outOfStock',
+                'totalStock',
+                'openFeedback',
+                'positiveFeedback',
+                'negativeFeedback',
                 'recentOrders'
             ));
         }
@@ -66,7 +81,7 @@ class DashboardController extends Controller
             ->where('status', 'done')
             ->count();
 
-        $openComplaints = Complaint::where('user_id', $user->id)
+        $openFeedback = Feedback::where('user_id', $user->id)
             ->whereIn('status', ['open', 'in_progress'])
             ->count();
 
@@ -85,7 +100,7 @@ class DashboardController extends Controller
         return view('dashboard.customer', compact(
             'activeOrders',
             'doneOrders',
-            'openComplaints',
+            'openFeedback',
             'totalPaid',
             'recentOrders'
         ));

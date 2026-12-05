@@ -16,7 +16,12 @@
           <x-menu-image :image="data_get($item, 'image')" :name="data_get($item, 'name')" />
           <div class="grow">
             <div class="fw-bold">{{ data_get($item, 'name') }}</div>
-            <div class="text-muted small">Rp {{ number_format($price, 0, ',', '.') }}</div>
+            <div class="text-muted small">
+              Rp {{ number_format($price, 0, ',', '.') }}
+              @if((int) data_get($item, 'original_price', $price) > $price)
+                <span class="text-decoration-line-through ms-1">Rp {{ number_format(data_get($item, 'original_price'), 0, ',', '.') }}</span>
+              @endif
+            </div>
             <div class="fw-bold text-end d-md-none">Rp {{ number_format($price * $qty, 0, ',', '.') }}</div>
           </div>
 

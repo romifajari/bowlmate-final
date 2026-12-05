@@ -32,10 +32,10 @@ class CartController extends Controller
             'quantity' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $menu = Menu::where('outlet_id', $outletId)->findOrFail($data['menu_id']);
+        $menu = Menu::with('promotions')->where('outlet_id', $outletId)->findOrFail($data['menu_id']);
         $qty = $data['quantity'] ?? 1;
 
-        if (! $menu->is_available || $menu->stock < 1) {
+        if ($menu->isOutOfStock()) {
             return $this->cartError($request, $menu->name.' sedang habis.');
         }
 
@@ -49,11 +49,16 @@ class CartController extends Controller
 
         if (isset($cart[$menu->id])) {
             $cart[$menu->id]['quantity'] = $wanted;
+            $cart[$menu->id]['price'] = $menu->promoPrice();
+            $cart[$menu->id]['original_price'] = $menu->price;
+            $cart[$menu->id]['promotion'] = $menu->bestPromotion()?->label();
         } else {
             $cart[$menu->id] = [
                 'id' => $menu->id,
                 'name' => $menu->name,
-                'price' => $menu->price,
+                'price' => $menu->promoPrice(),
+                'original_price' => $menu->price,
+                'promotion' => $menu->bestPromotion()?->label(),
                 'image' => $menu->image,
                 'quantity' => $qty,
             ];
@@ -80,7 +85,7 @@ class CartController extends Controller
 
         $menu = Menu::where('outlet_id', session('outlet_id'))->find($id);
 
-        if (! $menu || ! $menu->is_available || $data['quantity'] > $menu->stock) {
+        if (! $menu || $menu->isOutOfStock() || $data['quantity'] > $menu->stock) {
             return $this->cartError($request, 'Jumlah melebihi stok yang tersedia.');
         }
 

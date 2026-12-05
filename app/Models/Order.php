@@ -10,9 +10,14 @@ class Order extends Model
     // An active order keeps the table busy. The table becomes free when the order is done.
     public const ACTIVE_STATUSES = ['pending', 'confirmed', 'processing', 'ready'];
 
-    protected $fillable = ['user_id', 'outlet_id', 'table_id', 'status', 'total'];
+    // Batas jumlah kursi yang bisa dipilih pelanggan saat booking meja.
+    public const MIN_SEATS = 1;
 
-    protected $casts = ['total' => 'integer'];
+    public const MAX_SEATS = 6;
+
+    protected $fillable = ['user_id', 'outlet_id', 'table_id', 'seats', 'status', 'subtotal', 'discount', 'total'];
+
+    protected $casts = ['seats' => 'integer', 'subtotal' => 'integer', 'discount' => 'integer', 'total' => 'integer'];
 
     public function scopeActive(Builder $query): Builder
     {
@@ -49,8 +54,13 @@ class Order extends Model
         return $this->hasMany(OrderStatusLog::class);
     }
 
-    public function complaints()
+    public function feedbacks()
     {
-        return $this->hasMany(Complaint::class);
+        return $this->hasMany(Feedback::class);
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
     }
 }
