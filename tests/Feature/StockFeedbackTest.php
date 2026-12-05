@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Feedback;
 use App\Models\Menu;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Outlet;
 use App\Models\Table;
 use App\Models\User;
@@ -98,6 +99,56 @@ class StockFeedbackTest extends TestCase
         $this->assertNotNull($outlet->fresh()->last_stock_reset_on);
     }
 
+    public function test_daily_reset_keeps_stock_for_active_orders(): void
+    {
+        [$outlet] = $this->staff();
+        $menu = $this->menu($outlet);
+        $customer = User::factory()->create();
+        $order = $this->order($outlet, $customer, 'pending');
+
+        OrderItem::create([
+            'order_id' => $order->id,
+            'menu_id' => $menu->id,
+            'quantity' => 2,
+            'price' => $menu->price,
+        ]);
+
+        $this->travelTo(now()->copy()->setTime(20, 1));
+        $this->artisan('stock:reset-daily')->assertSuccessful();
+
+        $this->assertSame(2, $menu->fresh()->stock);
+    }
+
+    public function test_dashboard_counts_all_feedback_by_type(): void
+    {
+        [$outlet, $staff] = $this->staff();
+        $customer = User::factory()->create();
+
+        $first = $this->order($outlet, $customer, 'done', '1');
+        $second = $this->order($outlet, $customer, 'done', '2');
+
+        Feedback::create([
+            'order_id' => $first->id,
+            'user_id' => $customer->id,
+            'type' => 'positive',
+            'content' => 'Enak dan cepat.',
+            'status' => 'resolved',
+        ]);
+
+        Feedback::create([
+            'order_id' => $second->id,
+            'user_id' => $customer->id,
+            'type' => 'negative',
+            'content' => 'Minumannya kurang dingin.',
+            'status' => 'open',
+        ]);
+
+        $this->actingAs($staff)->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('positiveFeedback', 1)
+            ->assertViewHas('negativeFeedback', 1);
+    }
+
     public function test_daily_reset_keeps_stock_before_closing_time(): void
     {
         [$outlet] = $this->staff();
@@ -135,11 +186,11 @@ class StockFeedbackTest extends TestCase
         ]);
     }
 
-    private function order(Outlet $outlet, User $customer, string $status = 'done'): Order
+    private function order(Outlet $outlet, User $customer, string $status = 'done', string $tableNumber = '1'): Order
     {
         $table = Table::create([
             'outlet_id' => $outlet->id,
-            'table_number' => '1',
+            'table_number' => $tableNumber,
             'capacity' => 4,
         ]);
 
