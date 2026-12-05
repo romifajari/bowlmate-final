@@ -27,12 +27,16 @@
     @else
       <div class="table-responsive">
         <table class="table mb-0">
-          <thead><tr><th>Nomor meja</th><th>Kapasitas</th><th>Link QR</th><th class="text-end">Aksi</th></tr></thead>
+          <thead><tr><th>Nomor meja</th><th>Kapasitas</th><th>Status</th><th>Link QR</th><th class="text-end">Aksi</th></tr></thead>
           <tbody>
             @foreach($tables as $table)
-              <tr>
+              @php $terisi = in_array($table->id, $occupiedTableIds, true); @endphp
+              <tr class="{{ $terisi ? 'table-secondary' : '' }}">
                 <td class="fw-semibold">Meja {{ $table->table_number }}</td>
                 <td>{{ $table->capacity }} orang</td>
+                <td>
+                  <span class="badge {{ $terisi ? 'text-bg-secondary' : 'text-bg-success' }}">{{ $terisi ? 'Terisi' : 'Kosong' }}</span>
+                </td>
                 <td class="small text-muted">{{ url('/outlets/'.$table->outlet_id.'/meja?no='.$table->table_number) }}</td>
                 <td class="text-end text-nowrap">
                   <a href="{{ route('staff.meja.edit', $table) }}" class="btn btn-sm btn-outline-primary">Ubah</a>
