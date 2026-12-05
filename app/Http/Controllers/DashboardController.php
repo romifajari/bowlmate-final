@@ -44,12 +44,12 @@ class DashboardController extends Controller
 
             $totalStock = (int) Menu::where('outlet_id', $user->outlet_id)->sum('stock');
 
+            // Hitung semua masukan per jenis, bukan hanya yang masih aktif.
             $feedbackBase = fn () => Feedback::whereHas(
                 'order',
                 fn ($query) => $query->where('outlet_id', $user->outlet_id)
-            )->whereIn('status', ['open', 'in_progress']);
+            );
 
-            $openFeedback = $feedbackBase()->count();
             $positiveFeedback = $feedbackBase()->where('type', Feedback::TYPE_POSITIVE)->count();
             $negativeFeedback = $feedbackBase()->where('type', Feedback::TYPE_NEGATIVE)->count();
 
@@ -66,7 +66,6 @@ class DashboardController extends Controller
                 'lowStock',
                 'outOfStock',
                 'totalStock',
-                'openFeedback',
                 'positiveFeedback',
                 'negativeFeedback',
                 'recentOrders'

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Menu;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\OrderStatusLog;
 use App\Models\Table;
 use Illuminate\Http\Request;
@@ -162,6 +163,13 @@ class OrderController extends Controller
                 ->get()
                 ->keyBy('id');
 
+            // Stok yang sudah dipesan pelanggan lain (pesanan aktif) ikut dihitung.
+            $reserved = OrderItem::whereIn('order_id', Order::active()->select('id'))
+                ->whereIn('menu_id', $menus->keys())
+                ->selectRaw('menu_id, SUM(quantity) as total')
+                ->groupBy('menu_id')
+                ->pluck('total', 'menu_id');
+
             $subtotal = 0;
             $discount = 0;
             $lines = [];
@@ -175,13 +183,15 @@ class OrderController extends Controller
                     ]);
                 }
 
-                if ($menu->stock < $item['quantity']) {
+                $quantity = (int) $item['quantity'];
+                $available = $menu->stock - (int) ($reserved[$menu->id] ?? 0);
+
+                if ($quantity > $available) {
                     throw ValidationException::withMessages([
-                        'cart' => 'Stok '.$menu->name.' tinggal '.$menu->stock.' porsi.',
+                        'cart' => 'Stok '.$menu->name.' tersisa '.max(0, $available).' porsi.',
                     ]);
                 }
 
-                $quantity = (int) $item['quantity'];
                 $lineDiscount = $menu->discountAmount() * $quantity;
 
                 $subtotal += $menu->price * $quantity;

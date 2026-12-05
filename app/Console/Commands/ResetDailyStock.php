@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\Menu;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Outlet;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +34,17 @@ class ResetDailyStock extends Command
             }
 
             DB::transaction(function () use ($outlet, $now, &$reset) {
-                Menu::where('outlet_id', $outlet->id)->update(['stock' => 0]);
+                // Keep stock for orders that are still running, so staff can confirm them.
+                $reserved = OrderItem::whereIn('order_id', Order::active()->select('id'))
+                    ->whereIn('menu_id', Menu::where('outlet_id', $outlet->id)->select('id'))
+                    ->selectRaw('menu_id, SUM(quantity) as total')
+                    ->groupBy('menu_id')
+                    ->pluck('total', 'menu_id');
+
+                Menu::where('outlet_id', $outlet->id)->get()->each(function (Menu $menu) use ($reserved) {
+                    $menu->update(['stock' => (int) ($reserved[$menu->id] ?? 0)]);
+                });
+
                 $outlet->update(['last_stock_reset_on' => $now->toDateString()]);
                 $reset++;
             });
