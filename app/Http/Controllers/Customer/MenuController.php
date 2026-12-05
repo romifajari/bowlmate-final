@@ -22,7 +22,7 @@ class MenuController extends Controller
 
         $categories = Category::orderBy('name')->get();
 
-        $query = Menu::with('category')->where('outlet_id', $outletId);
+        $query = Menu::with(['category', 'promotions'])->where('outlet_id', $outletId);
 
         if ($request->filled('kategori')) {
             $query->where('category_id', $request->kategori);
@@ -48,7 +48,7 @@ class MenuController extends Controller
                 ->with('error', 'Pilih outlet dulu sebelum melihat menu.');
         }
 
-        $menu = Menu::with('category')
+        $menu = Menu::with(['category', 'promotions'])
             ->where('outlet_id', $outletId)
             ->findOrFail($id);
 

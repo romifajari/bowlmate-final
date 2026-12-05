@@ -1,0 +1,39 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('promotions', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('outlet_id')->nullable()->constrained()->cascadeOnDelete();
+            $table->string('name');
+            $table->string('type', 20)->default('percent');
+            $table->unsignedInteger('value');
+            $table->timestamp('starts_at')->nullable();
+            $table->timestamp('ends_at')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+
+            $table->index(['outlet_id', 'is_active']);
+        });
+
+        Schema::create('menu_promotion', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('promotion_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('menu_id')->constrained()->cascadeOnDelete();
+
+            $table->unique(['promotion_id', 'menu_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('menu_promotion');
+        Schema::dropIfExists('promotions');
+    }
+};

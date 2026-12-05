@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             OutletSeeder::class,
             CategorySeeder::class,
             MenuSeeder::class,
+            PromotionSeeder::class,
             TableSeeder::class,
             UserSeeder::class,
             DemoSeeder::class,

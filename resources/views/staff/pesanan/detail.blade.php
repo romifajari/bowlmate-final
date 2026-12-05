@@ -26,18 +26,25 @@
         <h2 class="h5 mb-3">Item pesanan</h2>
         <div class="table-responsive">
           <table class="table mb-0">
-            <thead><tr><th>Menu</th><th class="text-center">Jumlah</th><th class="text-end">Harga</th><th class="text-end">Subtotal</th></tr></thead>
+            <thead><tr><th>Menu</th><th class="text-center">Jumlah</th><th class="text-end">Harga</th><th class="text-end">Diskon</th><th class="text-end">Subtotal</th></tr></thead>
             <tbody>
               @foreach($order->items as $item)
                 <tr>
                   <td>{{ optional($item->menu)->name }}</td>
                   <td class="text-center">{{ $item->quantity }}</td>
                   <td class="text-end">Rp {{ number_format($item->price, 0, ',', '.') }}</td>
-                  <td class="text-end">Rp {{ number_format($item->price * $item->quantity, 0, ',', '.') }}</td>
+                  <td class="text-end">{{ $item->discount > 0 ? '-Rp '.number_format($item->discount, 0, ',', '.') : '-' }}</td>
+                  <td class="text-end">Rp {{ number_format($item->price * $item->quantity - $item->discount, 0, ',', '.') }}</td>
                 </tr>
               @endforeach
             </tbody>
-            <tfoot><tr><th colspan="3" class="text-end">Total</th><th class="text-end">Rp {{ number_format($order->total, 0, ',', '.') }}</th></tr></tfoot>
+            <tfoot>
+              @if($order->discount > 0)
+                <tr><th colspan="4" class="text-end text-muted">Subtotal</th><th class="text-end">Rp {{ number_format($order->subtotal, 0, ',', '.') }}</th></tr>
+                <tr><th colspan="4" class="text-end text-success">Diskon promo</th><th class="text-end text-success">-Rp {{ number_format($order->discount, 0, ',', '.') }}</th></tr>
+              @endif
+              <tr><th colspan="4" class="text-end">Total</th><th class="text-end">Rp {{ number_format($order->total, 0, ',', '.') }}</th></tr>
+            </tfoot>
           </table>
         </div>
       </div>

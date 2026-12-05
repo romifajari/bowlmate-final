@@ -14,6 +14,7 @@ use App\Http\Controllers\Staff\ComplaintController as StaffComplaintController;
 use App\Http\Controllers\Staff\MenuController as StaffMenuController;
 use App\Http\Controllers\Staff\OrderController as StaffOrderController;
 use App\Http\Controllers\Staff\OutletController as StaffOutletController;
+use App\Http\Controllers\Staff\PromotionController as StaffPromotionController;
 use App\Http\Controllers\Staff\ReportController;
 use App\Http\Controllers\Staff\StockInController;
 use App\Http\Controllers\Staff\TableController;
@@ -74,6 +75,9 @@ Route::prefix('staff')->middleware(['auth', 'role:staff'])->group(function () {
 
     Route::patch('/menu/{menu}/ketersediaan', [StaffMenuController::class, 'ketersediaan'])->name('staff.menu.ketersediaan');
     Route::resource('menu', StaffMenuController::class)->except('show')->names('staff.menu');
+    Route::resource('promo', StaffPromotionController::class)->except('show')
+        ->parameters(['promo' => 'promotion'])
+        ->names('staff.promo');
     Route::resource('kategori', CategoryController::class)->except('show')
         ->parameters(['kategori' => 'category'])
         ->names('staff.kategori');

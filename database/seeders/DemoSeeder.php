@@ -22,19 +22,24 @@ class DemoSeeder extends Seeder
         $staff = User::where('email', 'pengelola.a@bowlmate.test')->firstOrFail();
         $customer = User::where('email', 'pelanggan@bowlmate.test')->firstOrFail();
         $table = $outlet->tables()->orderByRaw('LENGTH(table_number), table_number')->firstOrFail();
-        $menus = $outlet->menus()->orderBy('id')->take(4)->get();
+        $menus = $outlet->menus()->with('promotions')->orderBy('id')->take(4)->get();
+
+        $doneSubtotal = ($menus[0]->price * 2) + $menus[1]->price;
+        $doneDiscount = ($menus[0]->discountAmount() * 2) + $menus[1]->discountAmount();
 
         $done = Order::create([
             'user_id' => $customer->id,
             'outlet_id' => $outlet->id,
             'table_id' => $table->id,
             'status' => 'done',
-            'total' => ($menus[0]->price * 2) + $menus[1]->price,
+            'subtotal' => $doneSubtotal,
+            'discount' => $doneDiscount,
+            'total' => $doneSubtotal - $doneDiscount,
         ]);
 
         $done->items()->createMany([
-            ['menu_id' => $menus[0]->id, 'quantity' => 2, 'price' => $menus[0]->price],
-            ['menu_id' => $menus[1]->id, 'quantity' => 1, 'price' => $menus[1]->price],
+            ['menu_id' => $menus[0]->id, 'quantity' => 2, 'price' => $menus[0]->price, 'discount' => $menus[0]->discountAmount() * 2],
+            ['menu_id' => $menus[1]->id, 'quantity' => 1, 'price' => $menus[1]->price, 'discount' => $menus[1]->discountAmount()],
         ]);
 
         $done->payment()->create([
@@ -55,17 +60,22 @@ class DemoSeeder extends Seeder
             $from = $status;
         }
 
+        $pendingSubtotal = $menus[2]->price + $menus[3]->price;
+        $pendingDiscount = $menus[2]->discountAmount() + $menus[3]->discountAmount();
+
         $pending = Order::create([
             'user_id' => $customer->id,
             'outlet_id' => $outlet->id,
             'table_id' => $outlet->tables()->orderByRaw('LENGTH(table_number), table_number')->skip(1)->firstOrFail()->id,
             'status' => 'pending',
-            'total' => $menus[2]->price + $menus[3]->price,
+            'subtotal' => $pendingSubtotal,
+            'discount' => $pendingDiscount,
+            'total' => $pendingSubtotal - $pendingDiscount,
         ]);
 
         $pending->items()->createMany([
-            ['menu_id' => $menus[2]->id, 'quantity' => 1, 'price' => $menus[2]->price],
-            ['menu_id' => $menus[3]->id, 'quantity' => 1, 'price' => $menus[3]->price],
+            ['menu_id' => $menus[2]->id, 'quantity' => 1, 'price' => $menus[2]->price, 'discount' => $menus[2]->discountAmount()],
+            ['menu_id' => $menus[3]->id, 'quantity' => 1, 'price' => $menus[3]->price, 'discount' => $menus[3]->discountAmount()],
         ]);
 
         $pending->payment()->create(['method' => 'cash', 'status' => 'pending']);

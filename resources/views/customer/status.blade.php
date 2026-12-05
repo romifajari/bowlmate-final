@@ -49,6 +49,10 @@
       </div>
     @endforeach
     <hr>
+    @if($order->discount > 0)
+      <div class="d-flex justify-content-between mb-2 text-muted"><span>Subtotal</span><span>Rp {{ number_format($order->subtotal, 0, ',', '.') }}</span></div>
+      <div class="d-flex justify-content-between mb-2 text-success"><span>Diskon promo</span><span>-Rp {{ number_format($order->discount, 0, ',', '.') }}</span></div>
+    @endif
     <div class="d-flex justify-content-between fw-bold mb-3"><span>Total</span><span>Rp {{ number_format($order->total, 0, ',', '.') }}</span></div>
     @if($payment)
       <div class="d-flex justify-content-between align-items-center">

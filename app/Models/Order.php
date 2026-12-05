@@ -10,9 +10,9 @@ class Order extends Model
     // An active order keeps the table busy. The table becomes free when the order is done.
     public const ACTIVE_STATUSES = ['pending', 'confirmed', 'processing', 'ready'];
 
-    protected $fillable = ['user_id', 'outlet_id', 'table_id', 'status', 'total'];
+    protected $fillable = ['user_id', 'outlet_id', 'table_id', 'status', 'subtotal', 'discount', 'total'];
 
-    protected $casts = ['total' => 'integer'];
+    protected $casts = ['subtotal' => 'integer', 'discount' => 'integer', 'total' => 'integer'];
 
     public function scopeActive(Builder $query): Builder
     {

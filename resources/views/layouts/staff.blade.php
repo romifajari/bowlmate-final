@@ -22,6 +22,7 @@
     ['/staff/pesanan',         'staff/pesanan',         'bi-inboxes',        'Pesanan masuk'],
     ['/staff/pesanan-selesai', 'staff/pesanan-selesai', 'bi-check2-circle',  'Pesanan selesai'],
     ['/staff/menu',            'staff/menu*',           'bi-egg-fried',      'Menu'],
+    ['/staff/promo',           'staff/promo*',          'bi-megaphone',      'Promo'],
     ['/staff/kategori',        'staff/kategori*',       'bi-tags',           'Kategori'],
     ['/staff/meja',            'staff/meja*',           'bi-grid-3x3-gap',   'Meja'],
     ['/staff/stock-in',        'staff/stock-in*',       'bi-box-seam',       'Stok masuk'],

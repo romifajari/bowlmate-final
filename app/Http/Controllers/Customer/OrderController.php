@@ -45,9 +45,62 @@ class OrderController extends Controller
                 ->with('error', 'Meja '.$table->table_number.' sedang dipakai pelanggan lain. Pilih meja lain.');
         }
 
-        $total = collect($cart)->sum(fn ($item) => $item['price'] * $item['quantity']);
+        $summary = $this->cartSummary($cart, (int) session('outlet_id'));
 
-        return view('customer.checkout', compact('cart', 'total'));
+        if ($summary['cart'] === []) {
+            session()->forget('cart');
+
+            return redirect()->route('customer.keranjang')
+                ->with('error', 'Menu di keranjangmu sudah tidak tersedia.');
+        }
+
+        return view('customer.checkout', $summary);
+    }
+
+    // Hitung ulang harga dari database supaya promo yang berlaku selalu terpakai.
+    private function cartSummary(array $cart, int $outletId): array
+    {
+        $menus = Menu::with('promotions')
+            ->whereIn('id', array_keys($cart))
+            ->where('outlet_id', $outletId)
+            ->get()
+            ->keyBy('id');
+
+        $rows = [];
+        $subtotal = 0;
+        $discount = 0;
+
+        foreach ($cart as $id => $item) {
+            $menu = $menus->get($id);
+
+            if (! $menu) {
+                continue;
+            }
+
+            $quantity = (int) ($item['quantity'] ?? 1);
+            $cut = $menu->discountAmount();
+
+            $rows[$menu->id] = [
+                'id' => $menu->id,
+                'name' => $menu->name,
+                'image' => $menu->image,
+                'price' => $menu->promoPrice(),
+                'original_price' => $menu->price,
+                'quantity' => $quantity,
+                'subtotal' => $menu->promoPrice() * $quantity,
+                'discount' => $cut * $quantity,
+            ];
+
+            $subtotal += $menu->price * $quantity;
+            $discount += $cut * $quantity;
+        }
+
+        return [
+            'cart' => $rows,
+            'subtotal' => $subtotal,
+            'discount' => $discount,
+            'total' => $subtotal - $discount,
+        ];
     }
 
     // Buat pesanan tanpa mengurangi stok. Stok berkurang saat pengelola konfirmasi.
@@ -98,13 +151,16 @@ class OrderController extends Controller
                 ]);
             }
 
-            $menus = Menu::whereIn('id', array_keys($cart))
+            $menus = Menu::with('promotions')
+                ->whereIn('id', array_keys($cart))
                 ->where('outlet_id', $outletId)
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
 
-            $total = 0;
+            $subtotal = 0;
+            $discount = 0;
+            $lines = [];
 
             foreach ($cart as $id => $item) {
                 $menu = $menus->get($id);
@@ -121,7 +177,16 @@ class OrderController extends Controller
                     ]);
                 }
 
-                $total += $menu->price * $item['quantity'];
+                $quantity = (int) $item['quantity'];
+                $lineDiscount = $menu->discountAmount() * $quantity;
+
+                $subtotal += $menu->price * $quantity;
+                $discount += $lineDiscount;
+                $lines[] = [
+                    'menu' => $menu,
+                    'quantity' => $quantity,
+                    'discount' => $lineDiscount,
+                ];
             }
 
             $order = Order::create([
@@ -129,16 +194,17 @@ class OrderController extends Controller
                 'outlet_id' => $outletId,
                 'table_id' => $tableId,
                 'status' => 'pending',
-                'total' => $total,
+                'subtotal' => $subtotal,
+                'discount' => $discount,
+                'total' => $subtotal - $discount,
             ]);
 
-            foreach ($cart as $id => $item) {
-                $menu = $menus->get($id);
-
+            foreach ($lines as $line) {
                 $order->items()->create([
-                    'menu_id' => $menu->id,
-                    'quantity' => $item['quantity'],
-                    'price' => $menu->price,
+                    'menu_id' => $line['menu']->id,
+                    'quantity' => $line['quantity'],
+                    'price' => $line['menu']->price,
+                    'discount' => $line['discount'],
                 ]);
             }
 

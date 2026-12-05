@@ -20,7 +20,14 @@
         </div>
         <h1 class="page-title">{{ $menu->name }}</h1>
         <p class="text-muted">{{ optional($menu->outlet)->name }} &middot; {{ optional($menu->outlet)->address }}</p>
-        <div class="stat__num text-primary mb-3">Rp {{ number_format($menu->price, 0, ',', '.') }}</div>
+        @php $promotion = $menu->bestPromotion(); @endphp
+        @if($promotion)
+          <div class="mb-1">
+            <span class="badge text-bg-warning">Promo -{{ $promotion->label() }}</span>
+            <small class="text-muted text-decoration-line-through ms-2">Rp {{ number_format($menu->price, 0, ',', '.') }}</small>
+          </div>
+        @endif
+        <div class="stat__num text-primary mb-3">Rp {{ number_format($menu->promoPrice(), 0, ',', '.') }}</div>
         <p>{{ $menu->description ?: 'Belum ada deskripsi untuk menu ini.' }}</p>
 
         @auth
