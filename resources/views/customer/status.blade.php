@@ -19,7 +19,7 @@
     <div>
       <h1 class="page-title">Pesanan #{{ $order->id }}</h1>
       <p class="text-muted mb-0">
-        {{ optional($order->outlet)->name }} &middot; Meja {{ optional($order->table)->table_number }} &middot; {{ $order->created_at->format('d M Y, H:i') }}
+        {{ optional($order->outlet)->name }} &middot; Meja {{ optional($order->table)->table_number }} &middot; {{ $order->seats }} kursi &middot; {{ $order->created_at->format('d M Y, H:i') }}
       </p>
     </div>
     <x-status-badge :status="$order->status" id="status-badge" />

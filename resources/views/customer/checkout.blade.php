@@ -4,7 +4,10 @@
 
 @section('content')
   <a href="{{ url('/keranjang') }}" class="text-decoration-none small"><i class="bi bi-chevron-left"></i> Kembali ke keranjang</a>
-  <h1 class="page-title mt-2 mb-4">Checkout</h1>
+  <h1 class="page-title mt-2 mb-1">Checkout</h1>
+  <p class="text-muted mb-4">
+    @if(isset($table))Meja {{ $table->table_number }} &middot; @endif{{ $seats ?? 1 }} kursi
+  </p>
 
   <form method="POST" action="{{ url('/pesanan') }}">
     @csrf

@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/outlets', [OutletController::class, 'index'])->name('customer.outlets');
     Route::get('/outlets/{id}/meja', [OutletController::class, 'meja'])->name('customer.meja');
+    Route::post('/outlets/{id}/meja/kursi', [OutletController::class, 'seats'])->name('customer.meja.kursi');
     Route::get('/menu', [MenuController::class, 'index'])->name('customer.menu');
     Route::get('/menu/{id}', [MenuController::class, 'show'])->name('customer.menu.show');
 
