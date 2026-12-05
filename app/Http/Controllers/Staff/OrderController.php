@@ -98,6 +98,12 @@ class OrderController extends Controller
                 ]);
             }
 
+            if ($data['status'] === 'done' && optional($locked->payment)->status !== 'paid') {
+                throw ValidationException::withMessages([
+                    'status' => 'Pembayaran pesanan #'.$locked->id.' belum lunas.',
+                ]);
+            }
+
             $from = $locked->status;
 
             if ($data['status'] === 'confirmed') {
