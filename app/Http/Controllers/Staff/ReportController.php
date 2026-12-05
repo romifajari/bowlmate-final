@@ -40,7 +40,7 @@ class ReportController extends Controller
             ->join('menus', 'menus.id', '=', 'order_items.menu_id')
             ->groupBy('menus.id', 'menus.name')
             ->orderByDesc('quantity')
-            ->selectRaw('menus.name, SUM(order_items.quantity) as quantity, SUM(order_items.quantity * order_items.price) as revenue')
+            ->selectRaw('menus.name, SUM(order_items.quantity) as quantity, SUM(order_items.quantity * order_items.price - order_items.discount) as revenue')
             ->get();
 
         $perCategory = $base()
@@ -49,7 +49,7 @@ class ReportController extends Controller
             ->join('categories', 'categories.id', '=', 'menus.category_id')
             ->groupBy('categories.id', 'categories.name')
             ->orderByDesc('quantity')
-            ->selectRaw('categories.name, SUM(order_items.quantity) as quantity, SUM(order_items.quantity * order_items.price) as revenue')
+            ->selectRaw('categories.name, SUM(order_items.quantity) as quantity, SUM(order_items.quantity * order_items.price - order_items.discount) as revenue')
             ->get();
 
         $perDay = $base()

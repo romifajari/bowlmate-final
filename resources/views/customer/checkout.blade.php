@@ -36,11 +36,23 @@
           <h2 class="h5 mb-3">Pesananmu</h2>
           @foreach($cart as $item)
             <div class="d-flex justify-content-between small mb-2">
-              <span>{{ data_get($item, 'quantity') }} &times; {{ data_get($item, 'name') }}</span>
-              <span>Rp {{ number_format(data_get($item, 'price', 0) * data_get($item, 'quantity', 1), 0, ',', '.') }}</span>
+              <span>{{ data_get($item, 'quantity') }} &times; {{ data_get($item, 'name') }}
+                @if((int) data_get($item, 'discount', 0) > 0)
+                  <span class="badge text-bg-warning ms-1">Promo</span>
+                @endif
+              </span>
+              <span>Rp {{ number_format(data_get($item, 'subtotal', data_get($item, 'price', 0) * data_get($item, 'quantity', 1)), 0, ',', '.') }}</span>
             </div>
           @endforeach
           <hr>
+          <div class="d-flex justify-content-between small mb-2">
+            <span>Subtotal</span><span>Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
+          </div>
+          @if($discount > 0)
+            <div class="d-flex justify-content-between small mb-2 text-success">
+              <span>Diskon promo</span><span>-Rp {{ number_format($discount, 0, ',', '.') }}</span>
+            </div>
+          @endif
           <div class="d-flex justify-content-between align-items-center mb-3">
             <strong>Total</strong><span class="price-lg">Rp {{ number_format($total, 0, ',', '.') }}</span>
           </div>

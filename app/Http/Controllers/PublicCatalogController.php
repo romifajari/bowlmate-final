@@ -13,7 +13,7 @@ class PublicCatalogController extends Controller
     // URL: GET /katalog  (variabel: $menus, $categories, $outlets)
     public function index(Request $request)
     {
-        $query = Menu::with(['category', 'outlet']);
+        $query = Menu::with(['category', 'outlet', 'promotions']);
 
         if ($request->filled('cari')) {
             $query->whereRaw('LOWER(menus.name) LIKE ?', ['%'.mb_strtolower($request->cari).'%']);
@@ -41,7 +41,7 @@ class PublicCatalogController extends Controller
     // URL: GET /katalog/{menu}  (variabel: $menu)
     public function show(Menu $menu)
     {
-        $menu->load(['category', 'outlet']);
+        $menu->load(['category', 'outlet', 'promotions']);
 
         return view('public.menu-detail', compact('menu'));
     }

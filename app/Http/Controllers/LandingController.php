@@ -11,7 +11,7 @@ class LandingController extends Controller
     // URL: GET /  (variabel: $featured, $outlets)
     public function index()
     {
-        $featured = Menu::with(['category', 'outlet'])
+        $featured = Menu::with(['category', 'outlet', 'promotions'])
             ->where('is_available', true)
             ->where('stock', '>', 0)
             ->orderBy('id')

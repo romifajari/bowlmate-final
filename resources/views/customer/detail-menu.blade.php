@@ -13,7 +13,14 @@
       @if($menu->category)<span class="bm-badge bm-status-ready mb-2">{{ $menu->category->name }}</span>@endif
       <h1 class="page-title">{{ $menu->name }}</h1>
       <p class="text-muted" style="max-width:60ch">{{ $menu->description }}</p>
-      <div class="price-lg mb-3">Rp {{ number_format($menu->price, 0, ',', '.') }}</div>
+      @php $promotion = $menu->bestPromotion(); @endphp
+      @if($promotion)
+        <div class="mb-1">
+          <span class="badge text-bg-warning">Promo -{{ $promotion->label() }}</span>
+          <small class="text-muted text-decoration-line-through ms-2">Rp {{ number_format($menu->price, 0, ',', '.') }}</small>
+        </div>
+      @endif
+      <div class="price-lg mb-3">Rp {{ number_format($menu->promoPrice(), 0, ',', '.') }}</div>
 
       @if($menu->is_available)
         <form method="POST" action="{{ url('/keranjang') }}" class="d-flex flex-wrap align-items-center gap-3" data-cart-form>
