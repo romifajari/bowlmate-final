@@ -192,6 +192,36 @@ class OrderFlowTest extends TestCase
             ->assertSessionHas('table_id', $this->table->id);
     }
 
+    public function test_checkout_counts_stock_reserved_by_active_orders(): void
+    {
+        $this->menu->update(['stock' => 1]);
+
+        $secondTable = Table::create([
+            'outlet_id' => $this->outlet->id,
+            'table_number' => '2',
+            'capacity' => 4,
+        ]);
+        $other = User::factory()->create();
+
+        $this->actingAs($this->customer)
+            ->withSession($this->cartSession(1))
+            ->post('/pesanan', ['payment_method' => 'qris'])
+            ->assertRedirect();
+
+        $cart = $this->cartSession(1)['cart'];
+
+        $this->actingAs($other)
+            ->withSession([
+                'outlet_id' => $this->outlet->id,
+                'table_id' => $secondTable->id,
+                'cart' => $cart,
+            ])
+            ->post('/pesanan', ['payment_method' => 'qris'])
+            ->assertSessionHasErrors('cart');
+
+        $this->assertSame(1, Order::count());
+    }
+
     private function cartSession(int $quantity): array
     {
         return [
