@@ -32,4 +32,23 @@ class Outlet extends Model
     {
         return $this->hasMany(StockIn::class);
     }
+
+    // Semua ulasan menu di outlet ini.
+    public function reviews()
+    {
+        return $this->hasManyThrough(Review::class, Menu::class);
+    }
+
+    // Rata-rata rating seluruh menu outlet.
+    public function ratingAvg(): ?float
+    {
+        $avg = $this->reviews()->avg('reviews.rating');
+
+        return $avg === null ? null : round((float) $avg, 1);
+    }
+
+    public function ratingCount(): int
+    {
+        return $this->reviews()->count();
+    }
 }

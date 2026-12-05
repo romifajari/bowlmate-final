@@ -28,6 +28,18 @@
     @endforeach
   </div>
 
+  <form method="GET" action="{{ url('/menu') }}" class="d-flex justify-content-end mb-3">
+    @foreach(['kategori', 'cari'] as $key)
+      @if(request($key))<input type="hidden" name="{{ $key }}" value="{{ request($key) }}">@endif
+    @endforeach
+    <label for="sort" class="me-2 small text-muted align-self-center">Urutkan</label>
+    <select id="sort" name="sort" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+      <option value="">Nama menu</option>
+      <option value="rating_desc" {{ request('sort') === 'rating_desc' ? 'selected' : '' }}>Rating tertinggi</option>
+      <option value="rating_asc" {{ request('sort') === 'rating_asc' ? 'selected' : '' }}>Rating terendah</option>
+    </select>
+  </form>
+
   <div class="row g-3 gx-3">
     @forelse($menus as $menu)
       <div class="col-6 col-md-4 col-lg-3"><x-menu-card :menu="$menu" /></div>

@@ -5,6 +5,7 @@ use App\Http\Controllers\Customer\ComplaintController as CustomerComplaintContro
 use App\Http\Controllers\Customer\MenuController;
 use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\Customer\OutletController;
+use App\Http\Controllers\Customer\ReviewController as CustomerReviewController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ProfileController;
@@ -52,6 +53,9 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/pesanan/{id}', [OrderController::class, 'show'])->name('customer.pesanan');
     Route::get('/pesanan/{id}/status', [OrderController::class, 'status'])->name('customer.pesanan.status');
     Route::get('/riwayat', [OrderController::class, 'riwayat'])->name('customer.riwayat');
+
+    Route::get('/ulasan', [CustomerReviewController::class, 'index'])->name('customer.ulasan');
+    Route::post('/pesanan/{order}/ulasan', [CustomerReviewController::class, 'store'])->name('customer.ulasan.simpan');
 
     Route::get('/komplain', [CustomerComplaintController::class, 'index'])->name('customer.komplain.index');
     Route::get('/komplain/create', [CustomerComplaintController::class, 'create'])->name('customer.komplain.create');

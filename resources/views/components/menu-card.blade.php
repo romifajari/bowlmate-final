@@ -11,6 +11,7 @@
   </a>
   <h3><a href="{{ url('/menu/'.$menu->id) }}">{{ $menu->name }}</a></h3>
   <p class="menu-card__desc mb-0">{{ Str::limit($menu->description, 60) }}</p>
+  <div class="text-center mb-1"><x-rating-stars :avg="$menu->rating_avg" :count="$menu->rating_count" /></div>
   @if($promotion)
     <div class="text-center mb-1"><span class="badge text-bg-warning">Promo -{{ $promotion->label() }}</span></div>
   @endif

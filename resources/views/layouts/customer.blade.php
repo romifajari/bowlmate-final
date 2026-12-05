@@ -42,6 +42,7 @@
         <ul class="dropdown-menu dropdown-menu-end">
           <li><a class="dropdown-item" href="{{ route('dashboard') }}">Dashboard</a></li>
           <li><a class="dropdown-item" href="{{ route('customer.komplain.index') }}">Komplain saya</a></li>
+          <li><a class="dropdown-item" href="{{ route('customer.ulasan') }}">Rating &amp; ulasan</a></li>
           <li><a class="dropdown-item" href="{{ url('/profil') }}">Profil saya</a></li>
           <li><hr class="dropdown-divider"></li>
           <li>
