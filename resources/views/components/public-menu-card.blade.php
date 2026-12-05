@@ -14,7 +14,7 @@
   <div class="small text-muted text-center">{{ optional($menu->category)->name }} &middot; {{ optional($menu->outlet)->name }}</div>
   <div class="text-center mt-1"><x-rating-stars :avg="$menu->rating_avg" :count="$menu->rating_count" /></div>
   @if($promotion)
-    <div class="text-center mt-1"><span class="badge text-bg-warning">Promo -{{ $promotion->label() }}</span></div>
+    <div class="text-center mt-1"><span class="badge text-bg-warning">Promo -{{ $promotion->percentFor($menu->price) }}%</span></div>
   @endif
   <div class="menu-card__price text-center">
     Rp {{ number_format($price, 0, ',', '.') }}

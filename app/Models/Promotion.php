@@ -62,6 +62,16 @@ class Promotion extends Model
         return max(0, min($discount, $price));
     }
 
+    // Potongan sebagai persen, dipakai untuk tampilan promo di menu.
+    public function percentFor(int $price): int
+    {
+        if ($price < 1) {
+            return 0;
+        }
+
+        return (int) round($this->discountFor($price) / $price * 100);
+    }
+
     public function label(): string
     {
         return $this->type === 'percent'

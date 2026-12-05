@@ -57,7 +57,7 @@ class PromotionTest extends TestCase
 
         $this->get('/katalog/'.$menu->id)
             ->assertOk()
-            ->assertSee('Promo')
+            ->assertSee('Promo -20%')
             ->assertSee('Rp 20.000');
     }
 
