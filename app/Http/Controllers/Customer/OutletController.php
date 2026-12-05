@@ -13,7 +13,7 @@ class OutletController extends Controller
     // URL: GET /outlets  (variabel: $outlets)
     public function index()
     {
-        $outlets = Outlet::orderBy('name')->get();
+        $outlets = Outlet::withCount('reviews')->withAvg('reviews', 'rating')->orderBy('name')->get();
 
         return view('customer.outlet', compact('outlets'));
     }

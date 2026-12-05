@@ -36,7 +36,7 @@
     @else
       <div class="table-responsive">
         <table class="table mb-0">
-          <thead><tr><th></th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Ketersediaan</th><th class="text-end">Aksi</th></tr></thead>
+          <thead><tr><th></th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Rating</th><th>Ketersediaan</th><th class="text-end">Aksi</th></tr></thead>
           <tbody>
             @foreach($menus as $menu)
               <tr>
@@ -45,6 +45,7 @@
                 <td>{{ optional($menu->category)->name }}</td>
                 <td>Rp {{ number_format($menu->price, 0, ',', '.') }}</td>
                 <td>{{ $menu->stock }}</td>
+                <td><x-rating-stars :avg="$menu->rating_avg" :count="$menu->rating_count" /></td>
                 <td>
                   <form method="POST" action="{{ route('staff.menu.ketersediaan', $menu) }}">
                     @csrf @method('PATCH')

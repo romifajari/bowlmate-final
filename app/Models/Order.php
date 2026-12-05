@@ -53,4 +53,9 @@ class Order extends Model
     {
         return $this->hasMany(Complaint::class);
     }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
 }

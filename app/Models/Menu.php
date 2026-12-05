@@ -43,6 +43,23 @@ class Menu extends Model
         return $this->hasMany(StockInItem::class);
     }
 
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    // Hitung ulang rata-rata rating setiap ada ulasan baru.
+    public function recalculateRating(): void
+    {
+        $count = $this->reviews()->count();
+        $avg = $count > 0 ? round((float) $this->reviews()->avg('rating'), 2) : null;
+
+        $this->forceFill([
+            'rating_avg' => $avg,
+            'rating_count' => $count,
+        ])->save();
+    }
+
     public function promotions()
     {
         return $this->belongsToMany(Promotion::class);

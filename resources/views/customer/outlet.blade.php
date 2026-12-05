@@ -38,6 +38,7 @@
           <div class="meta"><i class="bi bi-geo-alt"></i><span>{{ $outlet->address }}</span></div>
           <div class="meta"><i class="bi bi-clock"></i><span>{{ $outlet->open_hours }}</span></div>
           <div class="meta"><i class="bi bi-telephone"></i><span>{{ $outlet->phone }}</span></div>
+          <div class="meta"><x-rating-stars :avg="$outlet->reviews_avg_rating" :count="$outlet->reviews_count" /></div>
           <a href="{{ url('/outlets/'.$outlet->id.'/meja') }}" class="btn btn-primary mt-auto">Pilih outlet ini</a>
         </div>
       </div>

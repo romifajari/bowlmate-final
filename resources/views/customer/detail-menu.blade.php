@@ -21,6 +21,7 @@
         </div>
       @endif
       <div class="price-lg mb-3">Rp {{ number_format($menu->promoPrice(), 0, ',', '.') }}</div>
+      <div class="mb-3"><x-rating-stars :avg="$menu->rating_avg" :count="$menu->rating_count" /></div>
 
       @if($menu->is_available)
         <form method="POST" action="{{ url('/keranjang') }}" class="d-flex flex-wrap align-items-center gap-3" data-cart-form>
@@ -38,4 +39,22 @@
       @endif
     </div>
   </div>
+
+  @if($menu->reviews->isNotEmpty())
+    <h2 class="h5 mt-4 mb-3">Ulasan pelanggan</h2>
+    <div class="vstack gap-2">
+      @foreach($menu->reviews->sortByDesc('created_at')->take(10) as $review)
+        <div class="summary-box">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <strong>{{ optional($review->user)->name ?: 'Pelanggan' }}</strong>
+            <span class="text-warning small">
+              @for($i = 1; $i <= 5; $i++)<i class="bi {{ $i <= $review->rating ? 'bi-star-fill' : 'bi-star' }}"></i>@endfor
+            </span>
+          </div>
+          @if($review->comment)<p class="mb-1 mt-2">{{ $review->comment }}</p>@endif
+          <small class="text-muted">{{ $review->created_at->format('d M Y, H:i') }}</small>
+        </div>
+      @endforeach
+    </div>
+  @endif
 @endsection

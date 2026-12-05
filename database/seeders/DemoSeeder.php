@@ -6,6 +6,7 @@ use App\Models\Complaint;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\Outlet;
+use App\Models\Review;
 use App\Models\StockIn;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -108,5 +109,24 @@ class DemoSeeder extends Seeder
             $stockIn->items()->create(['menu_id' => $menu->id, 'quantity' => 10]);
             $menu->increment('stock', 10);
         }
+
+        Review::create([
+            'order_id' => $done->id,
+            'user_id' => $customer->id,
+            'menu_id' => $menus[0]->id,
+            'rating' => 5,
+            'comment' => 'Katsu-nya renyah dan sausnya pas. Porsinya juga mengenyangkan.',
+        ]);
+
+        Review::create([
+            'order_id' => $done->id,
+            'user_id' => $customer->id,
+            'menu_id' => $menus[1]->id,
+            'rating' => 4,
+            'comment' => 'Beef yakiniku enak, tapi bumbunya sedikit terlalu manis.',
+        ]);
+
+        $menus[0]->recalculateRating();
+        $menus[1]->recalculateRating();
     }
 }

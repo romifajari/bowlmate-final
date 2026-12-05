@@ -65,6 +65,7 @@
               <p class="mb-1"><i class="bi bi-geo-alt text-muted"></i> {{ $outlet->address }}</p>
               <p class="mb-1"><i class="bi bi-clock text-muted"></i> {{ $outlet->open_hours ?: 'Jam buka menyusul' }}</p>
               <p class="mb-2"><i class="bi bi-telephone text-muted"></i> {{ $outlet->phone ?: 'Nomor belum tersedia' }}</p>
+              <p class="mb-2"><x-rating-stars :avg="$outlet->reviews_avg_rating" :count="$outlet->reviews_count" /></p>
               <span class="bm-badge bm-status-ready">{{ $outlet->tables_count }} meja</span>
             </div>
           </div>

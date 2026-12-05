@@ -18,7 +18,7 @@ class LandingController extends Controller
             ->take(6)
             ->get();
 
-        $outlets = Outlet::withCount('tables')->orderBy('name')->get();
+        $outlets = Outlet::withCount(['tables', 'reviews'])->withAvg('reviews', 'rating')->orderBy('name')->get();
 
         return view('public.landing', compact('featured', 'outlets'));
     }
