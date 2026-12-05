@@ -23,17 +23,18 @@
       <div class="price-lg mb-3">Rp {{ number_format($menu->promoPrice(), 0, ',', '.') }}</div>
       <div class="mb-3"><x-rating-stars :avg="$menu->rating_avg" :count="$menu->rating_count" /></div>
 
-      @if($menu->is_available)
+      @if(! $menu->isOutOfStock())
         <form method="POST" action="{{ url('/keranjang') }}" class="d-flex flex-wrap align-items-center gap-3" data-cart-form>
           @csrf
           <input type="hidden" name="menu_id" value="{{ $menu->id }}">
           <div class="qty" data-qty>
             <button type="button" data-step="-1" aria-label="Kurangi">&minus;</button>
-            <input type="number" name="quantity" value="1" min="1" aria-label="Jumlah">
+            <input type="number" name="quantity" value="1" min="1" max="{{ $menu->stock }}" aria-label="Jumlah">
             <button type="button" data-step="1" aria-label="Tambah">+</button>
           </div>
           <button class="btn btn-primary"><i class="bi bi-basket3"></i> Masukkan ke keranjang</button>
         </form>
+        <p class="small text-muted mt-2 mb-0">Sisa stok: {{ $menu->stock }} porsi.</p>
       @else
         <div class="alert alert-secondary d-inline-block mb-0">Menu ini sedang habis.</div>
       @endif

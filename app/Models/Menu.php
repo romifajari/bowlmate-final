@@ -43,6 +43,22 @@ class Menu extends Model
         return $this->hasMany(StockInItem::class);
     }
 
+    // Menu dianggap habis bila stok kosong atau disembunyikan pengelola.
+    public function isOutOfStock(): bool
+    {
+        return ! $this->is_available || $this->stock < 1;
+    }
+
+    public function statusLabel(): string
+    {
+        return $this->isOutOfStock() ? 'Habis' : 'Tersedia';
+    }
+
+    public function statusBadgeClass(): string
+    {
+        return $this->isOutOfStock() ? 'bm-status-done' : 'bm-status-ready';
+    }
+
     public function reviews()
     {
         return $this->hasMany(Review::class);

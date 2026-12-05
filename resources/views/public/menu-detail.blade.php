@@ -14,9 +14,7 @@
       <div class="panel h-100">
         <div class="d-flex flex-wrap gap-2 mb-2">
           <span class="bm-badge bm-status-confirmed">{{ optional($menu->category)->name }}</span>
-          <span class="bm-badge {{ $menu->is_available && $menu->stock > 0 ? 'bm-status-ready' : 'bm-status-done' }}">
-            {{ $menu->is_available && $menu->stock > 0 ? 'Tersedia' : 'Habis' }}
-          </span>
+          <span class="bm-badge {{ $menu->statusBadgeClass() }}">{{ $menu->statusLabel() }}</span>
         </div>
         <h1 class="page-title">{{ $menu->name }}</h1>
         <p class="text-muted">{{ optional($menu->outlet)->name }} &middot; {{ optional($menu->outlet)->address }}</p>
