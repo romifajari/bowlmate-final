@@ -16,7 +16,7 @@ class RoleSeeder extends Seeder
 
         Role::updateOrCreate(
             ['slug' => Role::CUSTOMER],
-            ['name' => 'Pelanggan', 'description' => 'Memesan menu dan mengirim komplain.']
+            ['name' => 'Pelanggan', 'description' => 'Memesan menu, mengirim masukan, dan memberi rating.']
         );
     }
 }

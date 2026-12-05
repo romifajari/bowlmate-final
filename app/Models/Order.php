@@ -49,9 +49,9 @@ class Order extends Model
         return $this->hasMany(OrderStatusLog::class);
     }
 
-    public function complaints()
+    public function feedbacks()
     {
-        return $this->hasMany(Complaint::class);
+        return $this->hasMany(Feedback::class);
     }
 
     public function reviews()

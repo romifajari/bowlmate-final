@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Complaint;
+use App\Models\Feedback;
 use App\Models\Menu;
 use App\Models\Order;
 use Illuminate\Http\Request;
@@ -44,10 +44,14 @@ class DashboardController extends Controller
 
             $totalStock = (int) Menu::where('outlet_id', $user->outlet_id)->sum('stock');
 
-            $openComplaints = Complaint::whereHas(
+            $feedbackBase = fn () => Feedback::whereHas(
                 'order',
                 fn ($query) => $query->where('outlet_id', $user->outlet_id)
-            )->whereIn('status', ['open', 'in_progress'])->count();
+            )->whereIn('status', ['open', 'in_progress']);
+
+            $openFeedback = $feedbackBase()->count();
+            $positiveFeedback = $feedbackBase()->where('type', Feedback::TYPE_POSITIVE)->count();
+            $negativeFeedback = $feedbackBase()->where('type', Feedback::TYPE_NEGATIVE)->count();
 
             $recentOrders = Order::with(['table', 'user', 'payment'])
                 ->where('outlet_id', $user->outlet_id)
@@ -62,7 +66,9 @@ class DashboardController extends Controller
                 'lowStock',
                 'outOfStock',
                 'totalStock',
-                'openComplaints',
+                'openFeedback',
+                'positiveFeedback',
+                'negativeFeedback',
                 'recentOrders'
             ));
         }
@@ -75,7 +81,7 @@ class DashboardController extends Controller
             ->where('status', 'done')
             ->count();
 
-        $openComplaints = Complaint::where('user_id', $user->id)
+        $openFeedback = Feedback::where('user_id', $user->id)
             ->whereIn('status', ['open', 'in_progress'])
             ->count();
 
@@ -94,7 +100,7 @@ class DashboardController extends Controller
         return view('dashboard.customer', compact(
             'activeOrders',
             'doneOrders',
-            'openComplaints',
+            'openFeedback',
             'totalPaid',
             'recentOrders'
         ));
