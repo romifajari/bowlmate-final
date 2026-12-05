@@ -46,6 +46,8 @@ class OrderController extends Controller
         }
 
         $summary = $this->cartSummary($cart, (int) session('outlet_id'));
+        $summary['seats'] = $this->seatsFromSession();
+        $summary['table'] = $table;
 
         if ($summary['cart'] === []) {
             session()->forget('cart');
@@ -141,7 +143,9 @@ class OrderController extends Controller
                 ->with('error', 'Meja '.$table->table_number.' sedang dipakai pelanggan lain. Pilih meja lain.');
         }
 
-        $order = DB::transaction(function () use ($cart, $data, $outletId, $tableId, $request) {
+        $seats = $this->seatsFromSession();
+
+        $order = DB::transaction(function () use ($cart, $data, $outletId, $tableId, $request, $seats) {
             // Lock the table row. Two customers must not order the same table at the same time.
             $table = Table::where('id', $tableId)->where('outlet_id', $outletId)->lockForUpdate()->first();
 
@@ -193,6 +197,7 @@ class OrderController extends Controller
                 'user_id' => $request->user()->id,
                 'outlet_id' => $outletId,
                 'table_id' => $tableId,
+                'seats' => $seats,
                 'status' => 'pending',
                 'subtotal' => $subtotal,
                 'discount' => $discount,
@@ -264,6 +269,12 @@ class OrderController extends Controller
             ->paginate(10);
 
         return view('customer.riwayat', compact('orders'));
+    }
+
+    // Jumlah kursi dari sesi, selalu di dalam batas yang diizinkan.
+    private function seatsFromSession(): int
+    {
+        return max(Order::MIN_SEATS, min(Order::MAX_SEATS, (int) session('seats', Order::MIN_SEATS)));
     }
 
     // The table is busy when another customer has an active order on it.

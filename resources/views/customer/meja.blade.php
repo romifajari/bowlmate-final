@@ -28,8 +28,29 @@
   @endif
 
   @if($selected)
+    <div class="summary-box mb-3">
+      <form method="POST" action="{{ route('customer.meja.kursi', $outlet) }}" class="d-flex flex-wrap align-items-end gap-3">
+        @csrf
+        <input type="hidden" name="no" value="{{ $selected }}">
+        <div>
+          <div class="mb-1">Kamu duduk di <strong>meja {{ $selected }}</strong></div>
+          <div class="small text-muted">Isi jumlah kursi yang kamu pakai ({{ $minSeats }}&ndash;{{ $maxSeats }} kursi).</div>
+        </div>
+        <div class="ms-auto d-flex align-items-end gap-2">
+          <div>
+            <label for="seats" class="form-label small mb-1">Jumlah kursi</label>
+            <select id="seats" name="seats" class="form-select">
+              @for($i = $minSeats; $i <= $maxSeats; $i++)
+                <option value="{{ $i }}" {{ $seats === $i ? 'selected' : '' }}>{{ $i }} kursi</option>
+              @endfor
+            </select>
+          </div>
+          <button class="btn btn-outline-primary">Simpan kursi</button>
+        </div>
+      </form>
+    </div>
     <div class="summary-box d-flex flex-wrap justify-content-between align-items-center gap-3">
-      <div>Kamu duduk di <strong>meja {{ $selected }}</strong></div>
+      <div>Meja <strong>{{ $selected }}</strong> &middot; {{ $seats }} kursi</div>
       <a href="{{ url('/menu') }}" class="btn btn-primary">Lihat menu</a>
     </div>
   @endif

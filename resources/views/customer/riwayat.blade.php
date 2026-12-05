@@ -12,7 +12,7 @@
         <div>
           <div class="fw-bold">Pesanan #{{ $order->id }}</div>
           <div class="text-muted small">
-            {{ optional($order->outlet)->name }} &middot; Meja {{ optional($order->table)->table_number }}<br>
+            {{ optional($order->outlet)->name }} &middot; Meja {{ optional($order->table)->table_number }} &middot; {{ $order->seats }} kursi<br>
             {{ $order->created_at->format('d M Y, H:i') }}
           </div>
         </div>

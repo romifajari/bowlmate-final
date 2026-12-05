@@ -76,7 +76,7 @@
           <dt class="col-5 text-muted fw-normal">Pelanggan</dt><dd class="col-7">{{ optional($order->user)->name }}</dd>
           <dt class="col-5 text-muted fw-normal">Telepon</dt><dd class="col-7">{{ optional($order->user)->phone ?: '-' }}</dd>
           <dt class="col-5 text-muted fw-normal">Outlet</dt><dd class="col-7">{{ optional($order->outlet)->name }}</dd>
-          <dt class="col-5 text-muted fw-normal">Meja</dt><dd class="col-7">{{ optional($order->table)->table_number }}</dd>
+          <dt class="col-5 text-muted fw-normal">Meja</dt><dd class="col-7">{{ optional($order->table)->table_number }} &middot; {{ $order->seats }} kursi</dd>
           <dt class="col-5 text-muted fw-normal">Masuk</dt><dd class="col-7">{{ $order->created_at->format('d M Y, H:i') }}</dd>
         </dl>
       </div>
